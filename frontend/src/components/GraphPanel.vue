@@ -2,218 +2,213 @@
   <div class="graph-panel">
     <div class="panel-header">
       <span class="panel-title">Graph Relationship Visualization</span>
-      <!-- 顶部工具栏 (Internal Top Right) -->
       <div class="header-tools">
-        <button class="tool-btn" @click="$emit('refresh')" :disabled="loading" title="刷新图谱">
-          <span class="icon-refresh" :class="{ 'spinning': loading }">↻</span>
+        <button class="tool-btn" @click="$emit('refresh')" :disabled="loading" title="Refresh graph">
+          <span class="icon-refresh" :class="{ 'spinning': loading }">&#x21BB;</span>
           <span class="btn-text">Refresh</span>
         </button>
-        <button class="tool-btn" @click="$emit('toggle-maximize')" title="最大化/还原">
-          <span class="icon-maximize">⛶</span>
+        <button class="tool-btn" @click="resetCamera" title="Reset camera">
+          <span>&#x2316;</span>
+          <span class="btn-text">Reset View</span>
+        </button>
+        <button class="tool-btn" @click="$emit('toggle-maximize')" title="Maximize / Restore">
+          <span class="icon-maximize">&#x26F6;</span>
         </button>
       </div>
     </div>
-    
+
     <div class="graph-container" ref="graphContainer">
-      <!-- 图谱可视化 -->
-      <div v-if="graphData" class="graph-view">
-        <svg ref="graphSvg" class="graph-svg"></svg>
-        
-        <!-- 构建中/模拟中提示 -->
-        <div v-if="currentPhase === 1 || isSimulating" class="graph-building-hint">
-          <div class="memory-icon-wrapper">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="memory-icon">
-              <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-4.04z" />
-              <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-4.04z" />
-            </svg>
-          </div>
-          {{ isSimulating ? 'GraphRAG长短期记忆实时更新中' : '实时更新中...' }}
+      <!-- 3D Graph -->
+      <div v-if="graphData" class="graph-view" ref="graphMount"></div>
+
+      <!-- Building / Simulating hint -->
+      <div v-if="graphData && (currentPhase === 1 || isSimulating)" class="graph-building-hint">
+        <div class="memory-icon-wrapper">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="memory-icon">
+            <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-4.04z" />
+            <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-4.04z" />
+          </svg>
         </div>
-        
-        <!-- 模拟结束后的提示 -->
-        <div v-if="showSimulationFinishedHint" class="graph-building-hint finished-hint">
-          <div class="hint-icon-wrapper">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="hint-icon">
-              <circle cx="12" cy="12" r="10"></circle>
-              <line x1="12" y1="16" x2="12" y2="12"></line>
-              <line x1="12" y1="8" x2="12.01" y2="8"></line>
-            </svg>
-          </div>
-          <span class="hint-text">还有少量内容处理中，建议稍后手动刷新图谱</span>
-          <button class="hint-close-btn" @click="dismissFinishedHint" title="关闭提示">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
-          </button>
+        {{ isSimulating ? 'GraphRAG memory updating in real time' : 'Updating in real time...' }}
+      </div>
+
+      <!-- Simulation finished hint -->
+      <div v-if="graphData && showSimulationFinishedHint" class="graph-building-hint finished-hint">
+        <div class="hint-icon-wrapper">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="hint-icon">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
         </div>
-        
-        <!-- 节点/边详情面板 -->
-        <div v-if="selectedItem" class="detail-panel">
-          <div class="detail-panel-header">
-            <span class="detail-title">{{ selectedItem.type === 'node' ? 'Node Details' : 'Relationship' }}</span>
-            <span v-if="selectedItem.type === 'node'" class="detail-type-badge" :style="{ background: selectedItem.color, color: '#fff' }">
-              {{ selectedItem.entityType }}
-            </span>
-            <button class="detail-close" @click="closeDetailPanel">×</button>
+        <span class="hint-text">Some content is still processing. Consider refreshing the graph shortly.</span>
+        <button class="hint-close-btn" @click="dismissFinishedHint" title="Dismiss">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Node / Edge detail panel -->
+      <div v-if="selectedItem" class="detail-panel">
+        <div class="detail-panel-header">
+          <span class="detail-title">{{ selectedItem.type === 'node' ? 'Node Details' : 'Relationship' }}</span>
+          <span v-if="selectedItem.type === 'node'" class="detail-type-badge" :style="{ background: selectedItem.color, color: '#fff' }">
+            {{ selectedItem.entityType }}
+          </span>
+          <button class="detail-close" @click="closeDetailPanel">&times;</button>
+        </div>
+
+        <!-- Node details -->
+        <div v-if="selectedItem.type === 'node'" class="detail-content">
+          <div class="detail-row">
+            <span class="detail-label">Name:</span>
+            <span class="detail-value">{{ selectedItem.data.name }}</span>
           </div>
-          
-          <!-- 节点详情 -->
-          <div v-if="selectedItem.type === 'node'" class="detail-content">
-            <div class="detail-row">
-              <span class="detail-label">Name:</span>
-              <span class="detail-value">{{ selectedItem.data.name }}</span>
+          <div class="detail-row">
+            <span class="detail-label">UUID:</span>
+            <span class="detail-value uuid-text">{{ selectedItem.data.uuid }}</span>
+          </div>
+          <div class="detail-row" v-if="selectedItem.data.created_at">
+            <span class="detail-label">Created:</span>
+            <span class="detail-value">{{ formatDateTime(selectedItem.data.created_at) }}</span>
+          </div>
+
+          <div class="detail-section" v-if="selectedItem.data.attributes && Object.keys(selectedItem.data.attributes).length > 0">
+            <div class="section-title">Properties:</div>
+            <div class="properties-list">
+              <div v-for="(value, key) in selectedItem.data.attributes" :key="key" class="property-item">
+                <span class="property-key">{{ key }}:</span>
+                <span class="property-value">{{ value || 'None' }}</span>
+              </div>
             </div>
+          </div>
+
+          <div class="detail-section" v-if="selectedItem.data.summary">
+            <div class="section-title">Summary:</div>
+            <div class="summary-text">{{ selectedItem.data.summary }}</div>
+          </div>
+
+          <div class="detail-section" v-if="selectedItem.data.labels && selectedItem.data.labels.length > 0">
+            <div class="section-title">Labels:</div>
+            <div class="labels-list">
+              <span v-for="label in selectedItem.data.labels" :key="label" class="label-tag">
+                {{ label }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Edge details -->
+        <div v-else class="detail-content">
+          <template v-if="selectedItem.data.isSelfLoopGroup">
+            <div class="edge-relation-header self-loop-header">
+              {{ selectedItem.data.source_name }} &mdash; Self Relations
+              <span class="self-loop-count">{{ selectedItem.data.selfLoopCount }} items</span>
+            </div>
+
+            <div class="self-loop-list">
+              <div
+                v-for="(loop, idx) in selectedItem.data.selfLoopEdges"
+                :key="loop.uuid || idx"
+                class="self-loop-item"
+                :class="{ expanded: expandedSelfLoops.has(loop.uuid || idx) }"
+              >
+                <div
+                  class="self-loop-item-header"
+                  @click="toggleSelfLoop(loop.uuid || idx)"
+                >
+                  <span class="self-loop-index">#{{ idx + 1 }}</span>
+                  <span class="self-loop-name">{{ loop.name || loop.fact_type || 'RELATED' }}</span>
+                  <span class="self-loop-toggle">{{ expandedSelfLoops.has(loop.uuid || idx) ? '&minus;' : '+' }}</span>
+                </div>
+
+                <div class="self-loop-item-content" v-show="expandedSelfLoops.has(loop.uuid || idx)">
+                  <div class="detail-row" v-if="loop.uuid">
+                    <span class="detail-label">UUID:</span>
+                    <span class="detail-value uuid-text">{{ loop.uuid }}</span>
+                  </div>
+                  <div class="detail-row" v-if="loop.fact">
+                    <span class="detail-label">Fact:</span>
+                    <span class="detail-value fact-text">{{ loop.fact }}</span>
+                  </div>
+                  <div class="detail-row" v-if="loop.fact_type">
+                    <span class="detail-label">Type:</span>
+                    <span class="detail-value">{{ loop.fact_type }}</span>
+                  </div>
+                  <div class="detail-row" v-if="loop.created_at">
+                    <span class="detail-label">Created:</span>
+                    <span class="detail-value">{{ formatDateTime(loop.created_at) }}</span>
+                  </div>
+                  <div v-if="loop.episodes && loop.episodes.length > 0" class="self-loop-episodes">
+                    <span class="detail-label">Episodes:</span>
+                    <div class="episodes-list compact">
+                      <span v-for="ep in loop.episodes" :key="ep" class="episode-tag small">{{ ep }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </template>
+
+          <template v-else>
+            <div class="edge-relation-header">
+              {{ selectedItem.data.source_name }} &rarr; {{ selectedItem.data.name || 'RELATED_TO' }} &rarr; {{ selectedItem.data.target_name }}
+            </div>
+
             <div class="detail-row">
               <span class="detail-label">UUID:</span>
               <span class="detail-value uuid-text">{{ selectedItem.data.uuid }}</span>
             </div>
+            <div class="detail-row">
+              <span class="detail-label">Label:</span>
+              <span class="detail-value">{{ selectedItem.data.name || 'RELATED_TO' }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Type:</span>
+              <span class="detail-value">{{ selectedItem.data.fact_type || 'Unknown' }}</span>
+            </div>
+            <div class="detail-row" v-if="selectedItem.data.fact">
+              <span class="detail-label">Fact:</span>
+              <span class="detail-value fact-text">{{ selectedItem.data.fact }}</span>
+            </div>
+
+            <div class="detail-section" v-if="selectedItem.data.episodes && selectedItem.data.episodes.length > 0">
+              <div class="section-title">Episodes:</div>
+              <div class="episodes-list">
+                <span v-for="ep in selectedItem.data.episodes" :key="ep" class="episode-tag">
+                  {{ ep }}
+                </span>
+              </div>
+            </div>
+
             <div class="detail-row" v-if="selectedItem.data.created_at">
               <span class="detail-label">Created:</span>
               <span class="detail-value">{{ formatDateTime(selectedItem.data.created_at) }}</span>
             </div>
-            
-            <!-- Properties -->
-            <div class="detail-section" v-if="selectedItem.data.attributes && Object.keys(selectedItem.data.attributes).length > 0">
-              <div class="section-title">Properties:</div>
-              <div class="properties-list">
-                <div v-for="(value, key) in selectedItem.data.attributes" :key="key" class="property-item">
-                  <span class="property-key">{{ key }}:</span>
-                  <span class="property-value">{{ value || 'None' }}</span>
-                </div>
-              </div>
+            <div class="detail-row" v-if="selectedItem.data.valid_at">
+              <span class="detail-label">Valid From:</span>
+              <span class="detail-value">{{ formatDateTime(selectedItem.data.valid_at) }}</span>
             </div>
-            
-            <!-- Summary -->
-            <div class="detail-section" v-if="selectedItem.data.summary">
-              <div class="section-title">Summary:</div>
-              <div class="summary-text">{{ selectedItem.data.summary }}</div>
-            </div>
-            
-            <!-- Labels -->
-            <div class="detail-section" v-if="selectedItem.data.labels && selectedItem.data.labels.length > 0">
-              <div class="section-title">Labels:</div>
-              <div class="labels-list">
-                <span v-for="label in selectedItem.data.labels" :key="label" class="label-tag">
-                  {{ label }}
-                </span>
-              </div>
-            </div>
-          </div>
-          
-          <!-- 边详情 -->
-          <div v-else class="detail-content">
-            <!-- 自环组详情 -->
-            <template v-if="selectedItem.data.isSelfLoopGroup">
-              <div class="edge-relation-header self-loop-header">
-                {{ selectedItem.data.source_name }} - Self Relations
-                <span class="self-loop-count">{{ selectedItem.data.selfLoopCount }} items</span>
-              </div>
-              
-              <div class="self-loop-list">
-                <div 
-                  v-for="(loop, idx) in selectedItem.data.selfLoopEdges" 
-                  :key="loop.uuid || idx" 
-                  class="self-loop-item"
-                  :class="{ expanded: expandedSelfLoops.has(loop.uuid || idx) }"
-                >
-                  <div 
-                    class="self-loop-item-header"
-                    @click="toggleSelfLoop(loop.uuid || idx)"
-                  >
-                    <span class="self-loop-index">#{{ idx + 1 }}</span>
-                    <span class="self-loop-name">{{ loop.name || loop.fact_type || 'RELATED' }}</span>
-                    <span class="self-loop-toggle">{{ expandedSelfLoops.has(loop.uuid || idx) ? '−' : '+' }}</span>
-                  </div>
-                  
-                  <div class="self-loop-item-content" v-show="expandedSelfLoops.has(loop.uuid || idx)">
-                    <div class="detail-row" v-if="loop.uuid">
-                      <span class="detail-label">UUID:</span>
-                      <span class="detail-value uuid-text">{{ loop.uuid }}</span>
-                    </div>
-                    <div class="detail-row" v-if="loop.fact">
-                      <span class="detail-label">Fact:</span>
-                      <span class="detail-value fact-text">{{ loop.fact }}</span>
-                    </div>
-                    <div class="detail-row" v-if="loop.fact_type">
-                      <span class="detail-label">Type:</span>
-                      <span class="detail-value">{{ loop.fact_type }}</span>
-                    </div>
-                    <div class="detail-row" v-if="loop.created_at">
-                      <span class="detail-label">Created:</span>
-                      <span class="detail-value">{{ formatDateTime(loop.created_at) }}</span>
-                    </div>
-                    <div v-if="loop.episodes && loop.episodes.length > 0" class="self-loop-episodes">
-                      <span class="detail-label">Episodes:</span>
-                      <div class="episodes-list compact">
-                        <span v-for="ep in loop.episodes" :key="ep" class="episode-tag small">{{ ep }}</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </template>
-            
-            <!-- 普通边详情 -->
-            <template v-else>
-              <div class="edge-relation-header">
-                {{ selectedItem.data.source_name }} → {{ selectedItem.data.name || 'RELATED_TO' }} → {{ selectedItem.data.target_name }}
-              </div>
-              
-              <div class="detail-row">
-                <span class="detail-label">UUID:</span>
-                <span class="detail-value uuid-text">{{ selectedItem.data.uuid }}</span>
-              </div>
-              <div class="detail-row">
-                <span class="detail-label">Label:</span>
-                <span class="detail-value">{{ selectedItem.data.name || 'RELATED_TO' }}</span>
-              </div>
-              <div class="detail-row">
-                <span class="detail-label">Type:</span>
-                <span class="detail-value">{{ selectedItem.data.fact_type || 'Unknown' }}</span>
-              </div>
-              <div class="detail-row" v-if="selectedItem.data.fact">
-                <span class="detail-label">Fact:</span>
-                <span class="detail-value fact-text">{{ selectedItem.data.fact }}</span>
-              </div>
-              
-              <!-- Episodes -->
-              <div class="detail-section" v-if="selectedItem.data.episodes && selectedItem.data.episodes.length > 0">
-                <div class="section-title">Episodes:</div>
-                <div class="episodes-list">
-                  <span v-for="ep in selectedItem.data.episodes" :key="ep" class="episode-tag">
-                    {{ ep }}
-                  </span>
-                </div>
-              </div>
-              
-              <div class="detail-row" v-if="selectedItem.data.created_at">
-                <span class="detail-label">Created:</span>
-                <span class="detail-value">{{ formatDateTime(selectedItem.data.created_at) }}</span>
-              </div>
-              <div class="detail-row" v-if="selectedItem.data.valid_at">
-                <span class="detail-label">Valid From:</span>
-                <span class="detail-value">{{ formatDateTime(selectedItem.data.valid_at) }}</span>
-              </div>
-            </template>
-          </div>
+          </template>
         </div>
       </div>
-      
-      <!-- 加载状态 -->
-      <div v-else-if="loading" class="graph-state">
+
+      <!-- Loading state -->
+      <div v-if="!graphData && loading" class="graph-state">
         <div class="loading-spinner"></div>
-        <p>图谱数据加载中...</p>
+        <p>Loading graph data...</p>
       </div>
-      
-      <!-- 等待/空状态 -->
-      <div v-else class="graph-state">
-        <div class="empty-icon">❖</div>
-        <p class="empty-text">等待本体生成...</p>
+
+      <!-- Empty state -->
+      <div v-if="!graphData && !loading" class="graph-state">
+        <div class="empty-icon">&#x2756;</div>
+        <p class="empty-text">Awaiting ontology generation...</p>
       </div>
     </div>
 
-    <!-- 底部图例 (Bottom Left) -->
+    <!-- Legend -->
     <div v-if="graphData && entityTypes.length" class="graph-legend">
       <span class="legend-title">Entity Types</span>
       <div class="legend-items">
@@ -223,8 +218,8 @@
         </div>
       </div>
     </div>
-    
-    <!-- 显示边标签开关 -->
+
+    <!-- Edge labels toggle -->
     <div v-if="graphData" class="edge-labels-toggle">
       <label class="toggle-switch">
         <input type="checkbox" v-model="showEdgeLabels" />
@@ -232,12 +227,21 @@
       </label>
       <span class="toggle-label">Show Edge Labels</span>
     </div>
+
+    <!-- Camera controls -->
+    <div v-if="graphData" class="camera-controls">
+      <button class="cam-btn" @click="viewFromAngle('front')" title="Front view">Front</button>
+      <button class="cam-btn" @click="viewFromAngle('top')" title="Top view">Top</button>
+      <button class="cam-btn" @click="viewFromAngle('side')" title="Side view">Side</button>
+      <button class="cam-btn" @click="viewFromAngle('iso')" title="Isometric view">Iso</button>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, watch, nextTick, computed } from 'vue'
-import * as d3 from 'd3'
+import { ref, onMounted, onUnmounted, watch, nextTick, computed, shallowRef } from 'vue'
+import ForceGraph3D from '3d-force-graph'
+import * as THREE from 'three'
 
 const props = defineProps({
   graphData: Object,
@@ -249,28 +253,26 @@ const props = defineProps({
 const emit = defineEmits(['refresh', 'toggle-maximize'])
 
 const graphContainer = ref(null)
-const graphSvg = ref(null)
+const graphMount = ref(null)
 const selectedItem = ref(null)
-const showEdgeLabels = ref(true) // 默认显示边标签
-const expandedSelfLoops = ref(new Set()) // 展开的自环项
-const showSimulationFinishedHint = ref(false) // 模拟结束后的提示
-const wasSimulating = ref(false) // 追踪之前是否在模拟中
+const showEdgeLabels = ref(true)
+const expandedSelfLoops = ref(new Set())
+const showSimulationFinishedHint = ref(false)
+const wasSimulating = ref(false)
 
-// 关闭模拟结束提示
+const graphInstance = shallowRef(null)
+
 const dismissFinishedHint = () => {
   showSimulationFinishedHint.value = false
 }
 
-// 监听 isSimulating 变化，检测模拟结束
-watch(() => props.isSimulating, (newValue, oldValue) => {
+watch(() => props.isSimulating, (newValue) => {
   if (wasSimulating.value && !newValue) {
-    // 从模拟中变为非模拟状态，显示结束提示
     showSimulationFinishedHint.value = true
   }
   wasSimulating.value = newValue
 }, { immediate: true })
 
-// 切换自环项展开/折叠状态
 const toggleSelfLoop = (id) => {
   const newSet = new Set(expandedSelfLoops.value)
   if (newSet.has(id)) {
@@ -281,13 +283,12 @@ const toggleSelfLoop = (id) => {
   expandedSelfLoops.value = newSet
 }
 
-// 计算实体类型用于图例
+const colors = ['#FF6B35', '#004E89', '#7B2D8E', '#1A936F', '#C5283D', '#E9724C', '#3498db', '#9b59b6', '#27ae60', '#f39c12']
+
 const entityTypes = computed(() => {
   if (!props.graphData?.nodes) return []
   const typeMap = {}
-  // 美观的颜色调色板
-  const colors = ['#FF6B35', '#004E89', '#7B2D8E', '#1A936F', '#C5283D', '#E9724C', '#3498db', '#9b59b6', '#27ae60', '#f39c12']
-  
+
   props.graphData.nodes.forEach(node => {
     const type = node.labels?.find(l => l !== 'Entity') || 'Entity'
     if (!typeMap[type]) {
@@ -298,18 +299,17 @@ const entityTypes = computed(() => {
   return Object.values(typeMap)
 })
 
-// 格式化时间
 const formatDateTime = (dateStr) => {
   if (!dateStr) return ''
   try {
     const date = new Date(dateStr)
-    return date.toLocaleString('en-US', { 
-      month: 'short', 
-      day: 'numeric', 
+    return date.toLocaleString('en-US', {
+      month: 'short',
+      day: 'numeric',
       year: 'numeric',
       hour: 'numeric',
       minute: '2-digit',
-      hour12: true 
+      hour12: true
     })
   } catch {
     return dateStr
@@ -318,60 +318,67 @@ const formatDateTime = (dateStr) => {
 
 const closeDetailPanel = () => {
   selectedItem.value = null
-  expandedSelfLoops.value = new Set() // 重置展开状态
+  expandedSelfLoops.value = new Set()
 }
 
-let currentSimulation = null
-let linkLabelsRef = null
-let linkLabelBgRef = null
+const resetCamera = () => {
+  if (!graphInstance.value) return
+  const g = graphInstance.value
+  const dist = 400
+  g.cameraPosition({ x: dist, y: dist * 0.6, z: dist }, { x: 0, y: 0, z: 0 }, 1000)
+}
+
+const viewFromAngle = (angle) => {
+  if (!graphInstance.value) return
+  const g = graphInstance.value
+  const dist = 400
+  const positions = {
+    front: { x: 0, y: 0, z: dist },
+    top: { x: 0, y: dist, z: 0.01 },
+    side: { x: dist, y: 0, z: 0 },
+    iso: { x: dist * 0.7, y: dist * 0.5, z: dist * 0.7 }
+  }
+  g.cameraPosition(positions[angle] || positions.iso, { x: 0, y: 0, z: 0 }, 1000)
+}
 
 const renderGraph = () => {
-  if (!graphSvg.value || !props.graphData) return
-  
-  // 停止之前的仿真
-  if (currentSimulation) {
-    currentSimulation.stop()
-  }
-  
+  if (!graphMount.value || !props.graphData) return
+
   const container = graphContainer.value
   const width = container.clientWidth
   const height = container.clientHeight
-  
-  const svg = d3.select(graphSvg.value)
-    .attr('width', width)
-    .attr('height', height)
-    .attr('viewBox', `0 0 ${width} ${height}`)
-    
-  svg.selectAll('*').remove()
-  
+
   const nodesData = props.graphData.nodes || []
   const edgesData = props.graphData.edges || []
-  
+
   if (nodesData.length === 0) return
 
-  // Prep data
+  // Build color map
+  const colorMap = {}
+  entityTypes.value.forEach(t => colorMap[t.name] = t.color)
+  const getColor = (type) => colorMap[type] || '#999'
+
+  // Build node map
   const nodeMap = {}
   nodesData.forEach(n => nodeMap[n.uuid] = n)
-  
+
   const nodes = nodesData.map(n => ({
     id: n.uuid,
     name: n.name || 'Unnamed',
     type: n.labels?.find(l => l !== 'Entity') || 'Entity',
     rawData: n
   }))
-  
+
   const nodeIds = new Set(nodes.map(n => n.id))
-  
-  // 处理边数据，计算同一对节点间的边数量和索引
-  const edgePairCount = {}
-  const selfLoopEdges = {} // 按节点分组的自环边
-  const tempEdges = edgesData
-    .filter(e => nodeIds.has(e.source_node_uuid) && nodeIds.has(e.target_node_uuid))
-  
-  // 统计每对节点之间的边数量，收集自环边
+
+  // Process edges - collect self-loops and regular edges
+  const selfLoopEdges = {}
+  const processedSelfLoopNodes = new Set()
+
+  const tempEdges = edgesData.filter(e => nodeIds.has(e.source_node_uuid) && nodeIds.has(e.target_node_uuid))
+
   tempEdges.forEach(e => {
     if (e.source_node_uuid === e.target_node_uuid) {
-      // 自环 - 收集到数组中
       if (!selfLoopEdges[e.source_node_uuid]) {
         selfLoopEdges[e.source_node_uuid] = []
       }
@@ -380,81 +387,42 @@ const renderGraph = () => {
         source_name: nodeMap[e.source_node_uuid]?.name,
         target_name: nodeMap[e.target_node_uuid]?.name
       })
-    } else {
-      const pairKey = [e.source_node_uuid, e.target_node_uuid].sort().join('_')
-      edgePairCount[pairKey] = (edgePairCount[pairKey] || 0) + 1
     }
   })
-  
-  // 记录当前处理到每对节点的第几条边
-  const edgePairIndex = {}
-  const processedSelfLoopNodes = new Set() // 已处理的自环节点
-  
-  const edges = []
-  
+
+  const links = []
+
   tempEdges.forEach(e => {
     const isSelfLoop = e.source_node_uuid === e.target_node_uuid
-    
+
     if (isSelfLoop) {
-      // 自环边 - 每个节点只添加一条合并的自环
-      if (processedSelfLoopNodes.has(e.source_node_uuid)) {
-        return // 已处理过，跳过
-      }
+      if (processedSelfLoopNodes.has(e.source_node_uuid)) return
       processedSelfLoopNodes.add(e.source_node_uuid)
-      
+
       const allSelfLoops = selfLoopEdges[e.source_node_uuid]
       const nodeName = nodeMap[e.source_node_uuid]?.name || 'Unknown'
-      
-      edges.push({
+
+      links.push({
         source: e.source_node_uuid,
-        target: e.target_node_uuid,
-        type: 'SELF_LOOP',
-        name: `Self Relations (${allSelfLoops.length})`,
-        curvature: 0,
+        target: e.source_node_uuid,
+        name: `Self (${allSelfLoops.length})`,
         isSelfLoop: true,
         rawData: {
           isSelfLoopGroup: true,
           source_name: nodeName,
           target_name: nodeName,
           selfLoopCount: allSelfLoops.length,
-          selfLoopEdges: allSelfLoops // 存储所有自环边的详细信息
+          selfLoopEdges: allSelfLoops
         }
       })
       return
     }
-    
-    const pairKey = [e.source_node_uuid, e.target_node_uuid].sort().join('_')
-    const totalCount = edgePairCount[pairKey]
-    const currentIndex = edgePairIndex[pairKey] || 0
-    edgePairIndex[pairKey] = currentIndex + 1
-    
-    // 判断边的方向是否与标准化方向一致（源UUID < 目标UUID）
-    const isReversed = e.source_node_uuid > e.target_node_uuid
-    
-    // 计算曲率：多条边时分散开，单条边为直线
-    let curvature = 0
-    if (totalCount > 1) {
-      // 均匀分布曲率，确保明显区分
-      // 曲率范围根据边数量增加，边越多曲率范围越大
-      const curvatureRange = Math.min(1.2, 0.6 + totalCount * 0.15)
-      curvature = ((currentIndex / (totalCount - 1)) - 0.5) * curvatureRange * 2
-      
-      // 如果边的方向与标准化方向相反，翻转曲率
-      // 这样确保所有边在同一参考系下分布，不会因方向不同而重叠
-      if (isReversed) {
-        curvature = -curvature
-      }
-    }
-    
-    edges.push({
+
+    links.push({
       source: e.source_node_uuid,
       target: e.target_node_uuid,
-      type: e.fact_type || e.name || 'RELATED',
       name: e.name || e.fact_type || 'RELATED',
-      curvature,
       isSelfLoop: false,
-      pairIndex: currentIndex,
-      pairTotal: totalCount,
       rawData: {
         ...e,
         source_name: nodeMap[e.source_node_uuid]?.name,
@@ -462,343 +430,149 @@ const renderGraph = () => {
       }
     })
   })
-    
-  // Color scale
-  const colorMap = {}
-  entityTypes.value.forEach(t => colorMap[t.name] = t.color)
-  const getColor = (type) => colorMap[type] || '#999'
 
-  // Simulation - 根据边数量动态调整节点间距
-  const simulation = d3.forceSimulation(nodes)
-    .force('link', d3.forceLink(edges).id(d => d.id).distance(d => {
-      // 根据这对节点之间的边数量动态调整距离
-      // 基础距离 150，每多一条边增加 40
-      const baseDistance = 150
-      const edgeCount = d.pairTotal || 1
-      return baseDistance + (edgeCount - 1) * 50
-    }))
-    .force('charge', d3.forceManyBody().strength(-400))
-    .force('center', d3.forceCenter(width / 2, height / 2))
-    .force('collide', d3.forceCollide(50))
-    // 添加向中心的引力，让独立的节点群聚集到中心区域
-    .force('x', d3.forceX(width / 2).strength(0.04))
-    .force('y', d3.forceY(height / 2).strength(0.04))
-  
-  currentSimulation = simulation
-
-  const g = svg.append('g')
-  
-  // Zoom
-  svg.call(d3.zoom().extent([[0, 0], [width, height]]).scaleExtent([0.1, 4]).on('zoom', (event) => {
-    g.attr('transform', event.transform)
-  }))
-
-  // Links - 使用 path 支持曲线
-  const linkGroup = g.append('g').attr('class', 'links')
-  
-  // 计算曲线路径
-  const getLinkPath = (d) => {
-    const sx = d.source.x, sy = d.source.y
-    const tx = d.target.x, ty = d.target.y
-    
-    // 检测自环
-    if (d.isSelfLoop) {
-      // 自环：绘制一个圆弧从节点出发再返回
-      const loopRadius = 30
-      // 从节点右侧出发，绕一圈回来
-      const x1 = sx + 8  // 起点偏移
-      const y1 = sy - 4
-      const x2 = sx + 8  // 终点偏移
-      const y2 = sy + 4
-      // 使用圆弧绘制自环（sweep-flag=1 顺时针）
-      return `M${x1},${y1} A${loopRadius},${loopRadius} 0 1,1 ${x2},${y2}`
-    }
-    
-    if (d.curvature === 0) {
-      // 直线
-      return `M${sx},${sy} L${tx},${ty}`
-    }
-    
-    // 计算曲线控制点 - 根据边数量和距离动态调整
-    const dx = tx - sx, dy = ty - sy
-    const dist = Math.sqrt(dx * dx + dy * dy)
-    // 垂直于连线方向的偏移，根据距离比例计算，保证曲线明显可见
-    // 边越多，偏移量占距离的比例越大
-    const pairTotal = d.pairTotal || 1
-    const offsetRatio = 0.25 + pairTotal * 0.05 // 基础25%，每多一条边增加5%
-    const baseOffset = Math.max(35, dist * offsetRatio)
-    const offsetX = -dy / dist * d.curvature * baseOffset
-    const offsetY = dx / dist * d.curvature * baseOffset
-    const cx = (sx + tx) / 2 + offsetX
-    const cy = (sy + ty) / 2 + offsetY
-    
-    return `M${sx},${sy} Q${cx},${cy} ${tx},${ty}`
+  // Destroy previous instance
+  if (graphInstance.value) {
+    graphInstance.value._destructor && graphInstance.value._destructor()
+    graphMount.value.innerHTML = ''
   }
-  
-  // 计算曲线中点（用于标签定位）
-  const getLinkMidpoint = (d) => {
-    const sx = d.source.x, sy = d.source.y
-    const tx = d.target.x, ty = d.target.y
-    
-    // 检测自环
-    if (d.isSelfLoop) {
-      // 自环标签位置：节点右侧
-      return { x: sx + 70, y: sy }
-    }
-    
-    if (d.curvature === 0) {
-      return { x: (sx + tx) / 2, y: (sy + ty) / 2 }
-    }
-    
-    // 二次贝塞尔曲线的中点 t=0.5
-    const dx = tx - sx, dy = ty - sy
-    const dist = Math.sqrt(dx * dx + dy * dy)
-    const pairTotal = d.pairTotal || 1
-    const offsetRatio = 0.25 + pairTotal * 0.05
-    const baseOffset = Math.max(35, dist * offsetRatio)
-    const offsetX = -dy / dist * d.curvature * baseOffset
-    const offsetY = dx / dist * d.curvature * baseOffset
-    const cx = (sx + tx) / 2 + offsetX
-    const cy = (sy + ty) / 2 + offsetY
-    
-    // 二次贝塞尔曲线公式 B(t) = (1-t)²P0 + 2(1-t)tP1 + t²P2, t=0.5
-    const midX = 0.25 * sx + 0.5 * cx + 0.25 * tx
-    const midY = 0.25 * sy + 0.5 * cy + 0.25 * ty
-    
-    return { x: midX, y: midY }
-  }
-  
-  const link = linkGroup.selectAll('path')
-    .data(edges)
-    .enter().append('path')
-    .attr('stroke', '#C0C0C0')
-    .attr('stroke-width', 1.5)
-    .attr('fill', 'none')
-    .style('cursor', 'pointer')
-    .on('click', (event, d) => {
-      event.stopPropagation()
-      // 重置之前选中边的样式
-      linkGroup.selectAll('path').attr('stroke', '#C0C0C0').attr('stroke-width', 1.5)
-      linkLabelBg.attr('fill', 'rgba(255,255,255,0.95)')
-      linkLabels.attr('fill', '#666')
-      // 高亮当前选中的边
-      d3.select(event.target).attr('stroke', '#3498db').attr('stroke-width', 3)
-      
-      selectedItem.value = {
-        type: 'edge',
-        data: d.rawData
-      }
-    })
 
-  // Link labels background (白色背景使文字更清晰)
-  const linkLabelBg = linkGroup.selectAll('rect')
-    .data(edges)
-    .enter().append('rect')
-    .attr('fill', 'rgba(255,255,255,0.95)')
-    .attr('rx', 3)
-    .attr('ry', 3)
-    .style('cursor', 'pointer')
-    .style('pointer-events', 'all')
-    .style('display', showEdgeLabels.value ? 'block' : 'none')
-    .on('click', (event, d) => {
-      event.stopPropagation()
-      linkGroup.selectAll('path').attr('stroke', '#C0C0C0').attr('stroke-width', 1.5)
-      linkLabelBg.attr('fill', 'rgba(255,255,255,0.95)')
-      linkLabels.attr('fill', '#666')
-      // 高亮对应的边
-      link.filter(l => l === d).attr('stroke', '#3498db').attr('stroke-width', 3)
-      d3.select(event.target).attr('fill', 'rgba(52, 152, 219, 0.1)')
-      
-      selectedItem.value = {
-        type: 'edge',
-        data: d.rawData
-      }
-    })
-
-  // Link labels
-  const linkLabels = linkGroup.selectAll('text')
-    .data(edges)
-    .enter().append('text')
-    .text(d => d.name)
-    .attr('font-size', '9px')
-    .attr('fill', '#666')
-    .attr('text-anchor', 'middle')
-    .attr('dominant-baseline', 'middle')
-    .style('cursor', 'pointer')
-    .style('pointer-events', 'all')
-    .style('font-family', 'system-ui, sans-serif')
-    .style('display', showEdgeLabels.value ? 'block' : 'none')
-    .on('click', (event, d) => {
-      event.stopPropagation()
-      linkGroup.selectAll('path').attr('stroke', '#C0C0C0').attr('stroke-width', 1.5)
-      linkLabelBg.attr('fill', 'rgba(255,255,255,0.95)')
-      linkLabels.attr('fill', '#666')
-      // 高亮对应的边
-      link.filter(l => l === d).attr('stroke', '#3498db').attr('stroke-width', 3)
-      d3.select(event.target).attr('fill', '#3498db')
-      
-      selectedItem.value = {
-        type: 'edge',
-        data: d.rawData
-      }
-    })
-  
-  // 保存引用供外部控制显隐
-  linkLabelsRef = linkLabels
-  linkLabelBgRef = linkLabelBg
-
-  // Nodes group
-  const nodeGroup = g.append('g').attr('class', 'nodes')
-  
-  // Node circles
-  const node = nodeGroup.selectAll('circle')
-    .data(nodes)
-    .enter().append('circle')
-    .attr('r', 10)
-    .attr('fill', d => getColor(d.type))
-    .attr('stroke', '#fff')
-    .attr('stroke-width', 2.5)
-    .style('cursor', 'pointer')
-    .call(d3.drag()
-      .on('start', (event, d) => {
-        // 只记录位置，不重启仿真（区分点击和拖拽）
-        d.fx = d.x
-        d.fy = d.y
-        d._dragStartX = event.x
-        d._dragStartY = event.y
-        d._isDragging = false
-      })
-      .on('drag', (event, d) => {
-        // 检测是否真正开始拖拽（移动超过阈值）
-        const dx = event.x - d._dragStartX
-        const dy = event.y - d._dragStartY
-        const distance = Math.sqrt(dx * dx + dy * dy)
-        
-        if (!d._isDragging && distance > 3) {
-          // 首次检测到真正拖拽，才重启仿真
-          d._isDragging = true
-          simulation.alphaTarget(0.3).restart()
-        }
-        
-        if (d._isDragging) {
-          d.fx = event.x
-          d.fy = event.y
-        }
-      })
-      .on('end', (event, d) => {
-        // 只有真正拖拽过才让仿真逐渐停止
-        if (d._isDragging) {
-          simulation.alphaTarget(0)
-        }
-        d.fx = null
-        d.fy = null
-        d._isDragging = false
-      })
-    )
-    .on('click', (event, d) => {
-      event.stopPropagation()
-      // 重置所有节点样式
-      node.attr('stroke', '#fff').attr('stroke-width', 2.5)
-      linkGroup.selectAll('path').attr('stroke', '#C0C0C0').attr('stroke-width', 1.5)
-      // 高亮选中节点
-      d3.select(event.target).attr('stroke', '#E91E63').attr('stroke-width', 4)
-      // 高亮与此节点相连的边
-      link.filter(l => l.source.id === d.id || l.target.id === d.id)
-        .attr('stroke', '#E91E63')
-        .attr('stroke-width', 2.5)
-      
+  const Graph = ForceGraph3D()(graphMount.value)
+    .width(width)
+    .height(height)
+    .backgroundColor('rgba(250, 250, 250, 0)')
+    .graphData({ nodes, links })
+    .nodeId('id')
+    .nodeLabel(n => `${n.name} (${n.type})`)
+    .nodeColor(n => getColor(n.type))
+    .nodeOpacity(0.92)
+    .nodeResolution(16)
+    .nodeVal(n => 3)
+    .linkSource('source')
+    .linkTarget('target')
+    .linkColor(() => 'rgba(160, 160, 160, 0.5)')
+    .linkWidth(1.2)
+    .linkOpacity(0.6)
+    .linkDirectionalParticles(1)
+    .linkDirectionalParticleWidth(1.5)
+    .linkDirectionalParticleSpeed(0.005)
+    .linkDirectionalParticleColor(() => 'rgba(120, 120, 120, 0.6)')
+    .linkCurvature(d => d.isSelfLoop ? 0.5 : 0)
+    .linkLabel(d => showEdgeLabels.value ? d.name : '')
+    .onNodeClick((node, event) => {
       selectedItem.value = {
         type: 'node',
-        data: d.rawData,
-        entityType: d.type,
-        color: getColor(d.type)
+        data: node.rawData,
+        entityType: node.type,
+        color: getColor(node.type)
+      }
+      // Focus on clicked node
+      const distance = 120
+      const distRatio = 1 + distance / Math.hypot(node.x, node.y, node.z)
+      Graph.cameraPosition(
+        { x: node.x * distRatio, y: node.y * distRatio, z: node.z * distRatio },
+        node,
+        1000
+      )
+    })
+    .onLinkClick((link) => {
+      selectedItem.value = {
+        type: 'edge',
+        data: link.rawData
       }
     })
-    .on('mouseenter', (event, d) => {
-      if (!selectedItem.value || selectedItem.value.data?.uuid !== d.rawData.uuid) {
-        d3.select(event.target).attr('stroke', '#333').attr('stroke-width', 3)
-      }
-    })
-    .on('mouseleave', (event, d) => {
-      if (!selectedItem.value || selectedItem.value.data?.uuid !== d.rawData.uuid) {
-        d3.select(event.target).attr('stroke', '#fff').attr('stroke-width', 2.5)
-      }
+    .onBackgroundClick(() => {
+      selectedItem.value = null
     })
 
-  // Node Labels
-  const nodeLabels = nodeGroup.selectAll('text')
-    .data(nodes)
-    .enter().append('text')
-    .text(d => d.name.length > 8 ? d.name.substring(0, 8) + '…' : d.name)
-    .attr('font-size', '11px')
-    .attr('fill', '#333')
-    .attr('font-weight', '500')
-    .attr('dx', 14)
-    .attr('dy', 4)
-    .style('pointer-events', 'none')
-    .style('font-family', 'system-ui, sans-serif')
+  // Configure forces - 3d-force-graph sets up d3-force-3d internally
+  Graph.d3Force('charge').strength(-120)
+  Graph.d3Force('link').distance(80)
 
-  simulation.on('tick', () => {
-    // 更新曲线路径
-    link.attr('d', d => getLinkPath(d))
-    
-    // 更新边标签位置（无旋转，水平显示更清晰）
-    linkLabels.each(function(d) {
-      const mid = getLinkMidpoint(d)
-      d3.select(this)
-        .attr('x', mid.x)
-        .attr('y', mid.y)
-        .attr('transform', '') // 移除旋转，保持水平
+  // Custom node rendering with Three.js spheres
+  Graph.nodeThreeObject(node => {
+    const color = getColor(node.type)
+    const geometry = new THREE.SphereGeometry(5, 16, 16)
+    const material = new THREE.MeshPhongMaterial({
+      color: color,
+      transparent: true,
+      opacity: 0.92,
+      shininess: 80,
+      specular: 0x444444
     })
-    
-    // 更新边标签背景
-    linkLabelBg.each(function(d, i) {
-      const mid = getLinkMidpoint(d)
-      const textEl = linkLabels.nodes()[i]
-      const bbox = textEl.getBBox()
-      d3.select(this)
-        .attr('x', mid.x - bbox.width / 2 - 4)
-        .attr('y', mid.y - bbox.height / 2 - 2)
-        .attr('width', bbox.width + 8)
-        .attr('height', bbox.height + 4)
-        .attr('transform', '') // 移除旋转
-    })
+    const sphere = new THREE.Mesh(geometry, material)
 
-    node
-      .attr('cx', d => d.x)
-      .attr('cy', d => d.y)
+    // Add a text sprite for the node label
+    if (showEdgeLabels.value) {
+      const sprite = makeTextSprite(node.name.length > 12 ? node.name.substring(0, 12) + '...' : node.name, color)
+      sprite.position.set(0, 8, 0)
+      sphere.add(sprite)
+    }
 
-    nodeLabels
-      .attr('x', d => d.x)
-      .attr('y', d => d.y)
+    return sphere
   })
-  
-  // 点击空白处关闭详情面板
-  svg.on('click', () => {
-    selectedItem.value = null
-    node.attr('stroke', '#fff').attr('stroke-width', 2.5)
-    linkGroup.selectAll('path').attr('stroke', '#C0C0C0').attr('stroke-width', 1.5)
-    linkLabelBg.attr('fill', 'rgba(255,255,255,0.95)')
-    linkLabels.attr('fill', '#666')
+
+  // Set initial camera position (isometric-ish)
+  const dist = 400
+  Graph.cameraPosition({ x: dist, y: dist * 0.6, z: dist })
+
+  graphInstance.value = Graph
+}
+
+function makeTextSprite(text, color) {
+  const canvas = document.createElement('canvas')
+  const ctx = canvas.getContext('2d')
+  const fontSize = 48
+  canvas.width = 512
+  canvas.height = 128
+
+  ctx.font = `${fontSize}px "Palatino Linotype", Palatino, Georgia, serif`
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+
+  // Background
+  const metrics = ctx.measureText(text)
+  const textWidth = metrics.width
+  const padding = 20
+  const bgX = (canvas.width - textWidth) / 2 - padding
+  const bgW = textWidth + padding * 2
+
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.85)'
+  ctx.beginPath()
+  ctx.roundRect(bgX, 20, bgW, canvas.height - 40, 12)
+  ctx.fill()
+
+  // Text
+  ctx.fillStyle = '#333'
+  ctx.fillText(text, canvas.width / 2, canvas.height / 2)
+
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.minFilter = THREE.LinearFilter
+
+  const spriteMaterial = new THREE.SpriteMaterial({
+    map: texture,
+    transparent: true,
+    depthWrite: false
   })
+  const sprite = new THREE.Sprite(spriteMaterial)
+  sprite.scale.set(30, 7.5, 1)
+  return sprite
 }
 
 watch(() => props.graphData, () => {
   nextTick(renderGraph)
 }, { deep: true })
 
-// 监听边标签显示开关
-watch(showEdgeLabels, (newVal) => {
-  if (linkLabelsRef) {
-    linkLabelsRef.style('display', newVal ? 'block' : 'none')
-  }
-  if (linkLabelBgRef) {
-    linkLabelBgRef.style('display', newVal ? 'block' : 'none')
-  }
+watch(showEdgeLabels, () => {
+  // Re-render to update labels
+  nextTick(renderGraph)
 })
 
 const handleResize = () => {
-  nextTick(renderGraph)
+  if (graphInstance.value && graphContainer.value) {
+    graphInstance.value.width(graphContainer.value.clientWidth)
+    graphInstance.value.height(graphContainer.value.clientHeight)
+  }
 }
 
 onMounted(() => {
@@ -807,8 +581,8 @@ onMounted(() => {
 
 onUnmounted(() => {
   window.removeEventListener('resize', handleResize)
-  if (currentSimulation) {
-    currentSimulation.stop()
+  if (graphInstance.value) {
+    graphInstance.value._destructor && graphInstance.value._destructor()
   }
 })
 </script>
@@ -822,6 +596,7 @@ onUnmounted(() => {
   background-image: radial-gradient(#D0D0D0 1.5px, transparent 1.5px);
   background-size: 24px 24px;
   overflow: hidden;
+  font-family: 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
 }
 
 .panel-header {
@@ -867,6 +642,7 @@ onUnmounted(() => {
   transition: all 0.2s;
   box-shadow: 0 2px 4px rgba(0,0,0,0.02);
   font-size: 13px;
+  font-family: 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
 }
 
 .tool-btn:hover {
@@ -890,7 +666,7 @@ onUnmounted(() => {
   height: 100%;
 }
 
-.graph-view, .graph-svg {
+.graph-view {
   width: 100%;
   height: 100%;
   display: block;
@@ -911,7 +687,7 @@ onUnmounted(() => {
   opacity: 0.2;
 }
 
-/* Entity Types Legend - Bottom Left */
+/* Entity Types Legend */
 .graph-legend {
   position: absolute;
   bottom: 24px;
@@ -960,7 +736,7 @@ onUnmounted(() => {
   white-space: nowrap;
 }
 
-/* Edge Labels Toggle - Top Right */
+/* Edge Labels Toggle */
 .edge-labels-toggle {
   position: absolute;
   top: 60px;
@@ -1026,7 +802,37 @@ input:checked + .slider:before {
   color: #666;
 }
 
-/* Detail Panel - Right Side */
+/* Camera controls */
+.camera-controls {
+  position: absolute;
+  bottom: 24px;
+  right: 24px;
+  display: flex;
+  gap: 6px;
+  z-index: 10;
+}
+
+.cam-btn {
+  padding: 6px 14px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid #E0E0E0;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #555;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+
+.cam-btn:hover {
+  background: #000;
+  color: #fff;
+  border-color: #000;
+}
+
+/* Detail Panel */
 .detail-panel {
   position: absolute;
   top: 60px;
@@ -1038,7 +844,7 @@ input:checked + .slider:before {
   border-radius: 10px;
   box-shadow: 0 8px 32px rgba(0,0,0,0.1);
   overflow: hidden;
-  font-family: 'Noto Sans SC', system-ui, sans-serif;
+  font-family: 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
   font-size: 13px;
   z-index: 20;
   display: flex;
@@ -1112,7 +918,7 @@ input:checked + .slider:before {
 }
 
 .detail-value.uuid-text {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
   font-size: 11px;
   color: #666;
 }
@@ -1191,13 +997,12 @@ input:checked + .slider:before {
   background: #F8F8F8;
   border: 1px solid #E8E8E8;
   border-radius: 6px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
   font-size: 10px;
   color: #666;
   word-break: break-all;
 }
 
-/* Edge relation header */
 .edge-relation-header {
   background: #F8F8F8;
   padding: 12px;
@@ -1213,7 +1018,7 @@ input:checked + .slider:before {
 /* Building hint */
 .graph-building-hint {
   position: absolute;
-  bottom: 160px; /* Moved up from 80px */
+  bottom: 80px;
   left: 50%;
   transform: translateX(-50%);
   background: rgba(0, 0, 0, 0.65);
@@ -1250,7 +1055,6 @@ input:checked + .slider:before {
   50% { opacity: 1; transform: scale(1.15); filter: drop-shadow(0 0 8px rgba(76, 175, 80, 0.6)); }
 }
 
-/* 模拟结束后的提示样式 */
 .graph-building-hint.finished-hint {
   background: rgba(0, 0, 0, 0.65);
   border: 1px solid rgba(255, 255, 255, 0.1);
