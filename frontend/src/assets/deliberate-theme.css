@@ -1,0 +1,629 @@
+:root {
+  --dl-bg: #0f1923;
+  --dl-surface: #1a2535;
+  --dl-surface-2: #13202d;
+  --dl-accent: #c9a84c;
+  --dl-text: #e8e6e1;
+  --dl-text-muted: #8b9aaf;
+  --dl-border: #2a3a50;
+  --dl-success: #2e7d52;
+  --dl-danger: #8b2020;
+  --dl-heading: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --dl-body: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --dl-ui: "Inter", "Noto Sans SC", system-ui, sans-serif;
+  --dl-mono: "JetBrains Mono", ui-monospace, monospace;
+  --dl-shadow: 0 18px 36px rgba(0, 0, 0, 0.28);
+}
+
+html,
+body {
+  background: var(--dl-bg);
+  color: var(--dl-text);
+  font-family: var(--dl-body);
+  letter-spacing: 0.01em;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: var(--dl-accent);
+  z-index: 10000;
+}
+
+a {
+  color: var(--dl-accent);
+}
+
+button,
+input,
+textarea,
+select {
+  border-radius: 0 !important;
+}
+
+#app,
+.home-container,
+.main-view,
+.process-page,
+.simulation-panel,
+.report-panel,
+.interaction-panel {
+  background: var(--dl-bg) !important;
+  color: var(--dl-text) !important;
+  font-family: var(--dl-body) !important;
+}
+
+#app .navbar,
+#app .app-header {
+  background: rgba(15, 25, 35, 0.98) !important;
+  border-bottom: 1px solid var(--dl-border) !important;
+  color: var(--dl-text) !important;
+  backdrop-filter: blur(10px);
+}
+
+#app .nav-brand,
+#app .brand {
+  color: var(--dl-text) !important;
+  font-family: var(--dl-heading) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase;
+}
+
+#app .github-link,
+#app .status-text,
+#app .workflow-step,
+#app .step-num,
+#app .step-name,
+#app .status-indicator,
+#app .panel-header,
+#app .console-label,
+#app .console-meta,
+#app .preview-title,
+#app .tag-label,
+#app .section-label,
+#app .box-label,
+#app .log-title {
+  color: var(--dl-text-muted) !important;
+  font-family: var(--dl-ui) !important;
+}
+
+#app .main-title,
+#app .section-title,
+#app .panel-title,
+#app .step-title,
+#app .report-tag,
+#app .action-bar-title,
+#app .tools-card-name,
+#app .profile-card-name,
+#app .platform-name,
+#app .card-title,
+#app .modal-label,
+#app .header-title,
+#app .wf-step-title,
+#app .section-header .section-title {
+  font-family: var(--dl-heading) !important;
+  color: var(--dl-text) !important;
+  letter-spacing: 0.04em !important;
+}
+
+#app .main-title {
+  font-size: clamp(2.8rem, 5vw, 4.8rem) !important;
+  line-height: 1.12 !important;
+  text-transform: uppercase;
+}
+
+#app .sub-title,
+#app .section-desc,
+#app .description,
+#app .hero-desc,
+#app .card-desc,
+#app .modal-requirement,
+#app .narrative-text,
+#app .profile-bio,
+#app .report-id,
+#app .report-meta,
+#app .detail-value,
+#app .post-text,
+#app .content-text,
+#app .reasoning-text {
+  color: var(--dl-text-muted) !important;
+}
+
+#app .gradient-text {
+  background: none !important;
+  -webkit-text-fill-color: var(--dl-text) !important;
+  color: var(--dl-text) !important;
+}
+
+#app .orange-tag,
+#app .report-tag,
+#app .metric-pill,
+#app .badge.accent,
+#app .start-engine-btn,
+#app .next-step-btn,
+#app .action-btn.primary,
+#app .action-btn,
+#app .modal-btn,
+#app .tab-pill.active,
+#app .switch-btn.active,
+#app .step-badge {
+  background: var(--dl-accent) !important;
+  color: #11161d !important;
+  border: 1px solid rgba(201, 168, 76, 0.85) !important;
+  box-shadow: none !important;
+}
+
+#app .switch-btn,
+#app .tool-btn,
+#app .tab-pill,
+#app .modal-btn,
+#app .action-btn,
+#app .scroll-down-btn,
+#app .hint-close-btn,
+#app .close-btn,
+#app .profile-card-toggle,
+#app .tools-card-toggle {
+  background: transparent !important;
+  color: var(--dl-text) !important;
+  border: 1px solid var(--dl-border) !important;
+}
+
+#app .view-switcher,
+#app .console-box,
+#app .step-card,
+#app .metric-card,
+#app .steps-container,
+#app .tool-item,
+#app .report-section-item,
+#app .timeline-card,
+#app .platform-status,
+#app .stat-card,
+#app .config-item,
+#app .platform-card,
+#app .narrative-box,
+#app .timeline-content,
+#app .modal-content,
+#app .project-card,
+#app .panel-wrapper.left,
+#app .panel-wrapper.right,
+#app .report-header-block,
+#app .agent-profile-card,
+#app .report-agent-tools-card,
+#app .chat-message.assistant,
+#app .chat-message.user,
+#app .auto-info-card,
+#app .waiting-placeholder,
+#app .info-card,
+#app .input-wrapper,
+#app .upload-zone,
+#app .timeline-header,
+#app .workflow-metrics,
+#app .wf-step,
+#app .detail-panel,
+#app .graph-legend {
+  background: var(--dl-surface) !important;
+  border: 1px solid var(--dl-border) !important;
+  box-shadow: var(--dl-shadow) !important;
+}
+
+#app .insight-header,
+#app .panorama-header,
+#app .quicksearch-header,
+#app .insight-tabs,
+#app .panorama-tabs,
+#app .quicksearch-tabs,
+#app .insight-content,
+#app .panorama-content,
+#app .quicksearch-content,
+#app .interview-header,
+#app .interview-content,
+#app .result-wrapper,
+#app .tool-item.tool-purple,
+#app .tool-item.tool-blue,
+#app .tool-item.tool-orange,
+#app .tool-item.tool-green {
+  background: var(--dl-surface) !important;
+  border-color: var(--dl-border) !important;
+  color: var(--dl-text) !important;
+  box-shadow: none !important;
+}
+
+#app .upload-zone,
+#app .code-input,
+#app textarea,
+#app input,
+#app select,
+#app .minimal-slider,
+#app .dropdown-menu,
+#app .chat-input-wrapper,
+#app .survey-builder,
+#app .survey-preview,
+#app .modal-file-item {
+  background: var(--dl-surface-2) !important;
+  color: var(--dl-text) !important;
+  border: 1px solid var(--dl-border) !important;
+}
+
+#app .fact-item,
+#app .relation-item,
+#app .subquery-item,
+#app .entity-card,
+#app .entity-tag,
+#app .node-tag,
+#app .edge-item,
+#app .result-structured,
+#app .raw-preview,
+#app .summary-content,
+#app .quote-item,
+#app .timeline-content,
+#app .modal-section,
+#app .dropdown-item,
+#app .chat-empty,
+#app .empty-state,
+#app .platform-params,
+#app .profiles-preview,
+#app .profile-card,
+#app .agent-card,
+#app .period-item,
+#app .workflow-item {
+  background: rgba(255, 255, 255, 0.02) !important;
+  border-color: var(--dl-border) !important;
+  color: var(--dl-text) !important;
+}
+
+#app .code-input,
+#app textarea,
+#app input,
+#app select {
+  border-left: 3px solid var(--dl-accent) !important;
+}
+
+#app textarea::placeholder,
+#app input::placeholder {
+  color: var(--dl-text-muted) !important;
+}
+
+#app .console-divider::before,
+#app .console-divider::after,
+#app .header-divider,
+#app .workflow-divider,
+#app .panel-wrapper.left,
+#app .card-header,
+#app .card-footer,
+#app .platform-card-header,
+#app .agent-card-header,
+#app .log-header,
+#app .timeline-card .card-header {
+  border-color: var(--dl-border) !important;
+}
+
+#app .console-divider span,
+#app .model-badge,
+#app .metric-label,
+#app .step-desc,
+#app .upload-hint,
+#app .version-text,
+#app .timeline-stats,
+#app .timeline-footer,
+#app .tool-desc,
+#app .profile-card-profession,
+#app .profile-card-handle,
+#app .modal-create-time,
+#app .panel-count,
+#app .result-size,
+#app .fact-time,
+#app .entity-fact-count,
+#app .stat-label,
+#app .stat-size,
+#app .header-scenario,
+#app .header-topic,
+#app .header-query,
+#app .detail-subtitle {
+  color: var(--dl-text-muted) !important;
+  font-family: var(--dl-ui) !important;
+}
+
+#app .upload-title,
+#app .upload-icon,
+#app .highlight-bold,
+#app .highlight-code,
+#app .metric-value,
+#app .profile-realname,
+#app .agent-name,
+#app .card-id,
+#app .modal-id,
+#app .detail-title,
+#app .detail-name,
+#app .config-item-value,
+#app .param-value,
+#app .stat-value,
+#app .report-id,
+#app .info-value,
+#app .total-count,
+#app .time-tag {
+  color: var(--dl-text) !important;
+}
+
+#app .switch-btn,
+#app .tool-btn,
+#app .tab-pill,
+#app .modal-btn,
+#app .action-btn,
+#app .start-engine-btn,
+#app .next-step-btn,
+#app .console-label,
+#app .step-num,
+#app .workflow-step,
+#app .status-indicator,
+#app .metric-pill,
+#app .badge,
+#app .report-tag,
+#app .section-number,
+#app .tool-badge,
+#app .action-badge,
+#app .model-badge,
+#app .log-title,
+#app .log-id,
+#app .card-id,
+#app .modal-id,
+#app .time-tag,
+#app .mono {
+  font-family: var(--dl-ui) !important;
+}
+
+#app .highlight-code,
+#app .file-item,
+#app .label-tag,
+#app .topic-tag,
+#app .topic-item,
+#app .episode-tag,
+#app .entity-tag,
+#app .agent-type,
+#app .agent-stance,
+#app .status-icon,
+#app .duration-badge,
+#app .outline-badge,
+#app .tool-badge,
+#app .section-tag,
+#app .action-badge {
+  background: rgba(201, 168, 76, 0.1) !important;
+  color: var(--dl-accent) !important;
+  border: 1px solid rgba(201, 168, 76, 0.35) !important;
+}
+
+#app .tool-icon-wrapper,
+#app .fact-number,
+#app .node-type,
+#app .entity-type,
+#app .edge-label,
+#app .rel-label {
+  background: rgba(201, 168, 76, 0.12) !important;
+  color: var(--dl-accent) !important;
+  border-color: rgba(201, 168, 76, 0.3) !important;
+}
+
+#app .badge.success,
+#app .status-indicator.completed .dot,
+#app .platform-status.completed,
+#app .log-msg.success {
+  color: #cde4d8 !important;
+  background: rgba(46, 125, 82, 0.18) !important;
+  border-color: rgba(46, 125, 82, 0.4) !important;
+}
+
+#app .badge.processing,
+#app .status-indicator.processing .dot,
+#app .status-dot,
+#app .header-dot,
+#app .connector-dot.active {
+  background: var(--dl-accent) !important;
+  color: #11161d !important;
+}
+
+#app .badge.pending,
+#app .dot,
+#app .wf-step-dot,
+#app .connector-dot,
+#app .marker-dot {
+  background: var(--dl-text-muted) !important;
+}
+
+#app .badge.error,
+#app .status-indicator.error .dot,
+#app .log-msg.error {
+  background: rgba(139, 32, 32, 0.2) !important;
+  color: #f0d3d3 !important;
+  border-color: rgba(139, 32, 32, 0.45) !important;
+}
+
+#app .start-engine-btn,
+#app .next-step-btn,
+#app .action-btn.primary {
+  width: 100% !important;
+  justify-content: space-between;
+  padding: 18px 22px !important;
+  font-family: var(--dl-ui) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase;
+}
+
+#app .start-engine-btn:hover:not(:disabled),
+#app .next-step-btn:hover:not(:disabled),
+#app .action-btn.primary:hover:not(:disabled),
+#app .modal-btn:hover:not(:disabled),
+#app .switch-btn:hover:not(.active),
+#app .tool-btn:hover,
+#app .tab-pill:hover {
+  background: rgba(201, 168, 76, 0.14) !important;
+  color: var(--dl-accent) !important;
+  border-color: var(--dl-accent) !important;
+  transform: none !important;
+}
+
+#app .start-engine-btn:disabled,
+#app .action-btn:disabled,
+#app .modal-btn:disabled {
+  opacity: 0.45;
+}
+
+#app .slogan-text {
+  border-left: 2px solid var(--dl-accent) !important;
+  color: var(--dl-text) !important;
+}
+
+#app .scroll-down-btn {
+  color: var(--dl-accent) !important;
+}
+
+#app .hero-logo {
+  filter: saturate(0.65) brightness(0.9);
+}
+
+#app .dashboard-section,
+#app .main-content,
+#app .content-area,
+#app .main-split-layout {
+  gap: 28px !important;
+}
+
+#app .console-header .console-label,
+#app .section-header .section-title,
+#app .step-title {
+  text-transform: uppercase;
+  letter-spacing: 0.08em !important;
+}
+
+#app .panel-header,
+#app .section-header,
+#app .console-header {
+  font-family: var(--dl-ui) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.08em !important;
+}
+
+#app .report-header-block,
+#app .step-card,
+#app .report-section-item,
+#app .timeline-card,
+#app .project-card,
+#app .modal-content,
+#app .detail-panel,
+#app .agent-profile-card,
+#app .report-agent-tools-card,
+#app .console-box {
+  position: relative;
+  box-shadow: 0 22px 42px rgba(0, 0, 0, 0.36) !important;
+}
+
+#app .report-header-block::before,
+#app .step-card::before,
+#app .report-section-item::before,
+#app .timeline-card::before,
+#app .project-card::before,
+#app .modal-content::before,
+#app .detail-panel::before,
+#app .agent-profile-card::before,
+#app .report-agent-tools-card::before,
+#app .console-box::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: rgba(201, 168, 76, 0.82);
+}
+
+#app .left-panel,
+#app .right-panel,
+#app .report-style,
+#app .workflow-timeline,
+#app .chat-container {
+  min-height: 0;
+}
+
+#app .system-logs,
+#app .console-logs {
+  background: #101923 !important;
+  color: var(--dl-text-muted) !important;
+  border-top: 1px solid var(--dl-border) !important;
+}
+
+#app .log-time {
+  color: #6f7d90 !important;
+}
+
+#app .loading-spinner,
+#app .loading-spinner-small,
+#app .spinner-sm {
+  border-radius: 0 !important;
+  border: 1px solid var(--dl-border) !important;
+  border-top-color: var(--dl-accent) !important;
+}
+
+#app .waiting-ring,
+#app .pulse-ring {
+  border-radius: 0 !important;
+  border-color: var(--dl-accent) !important;
+}
+
+#app .loading-text,
+#app .waiting-text,
+#app .empty-text {
+  color: var(--dl-text) !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+#app .timeline-axis,
+#app .connector-line,
+#app .wf-step-line {
+  background: var(--dl-border) !important;
+}
+
+#app .avatar-placeholder,
+#app .agent-avatar,
+#app .tools-card-avatar,
+#app .profile-card-avatar {
+  background: #121b25 !important;
+  color: var(--dl-accent) !important;
+  border: 1px solid rgba(201, 168, 76, 0.4) !important;
+  border-radius: 0 !important;
+}
+
+#app .home-container .right-panel {
+  order: -1;
+}
+
+#app .home-container .left-panel {
+  flex: 0.7 !important;
+}
+
+#app .home-container .right-panel {
+  flex: 1.3 !important;
+}
+
+@media (max-width: 1024px) {
+  #app .home-container .right-panel {
+    order: 0;
+  }
+
+  #app .timeline-item.twitter,
+  #app .timeline-item.reddit {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    justify-content: center !important;
+  }
+
+  #app .timeline-axis,
+  #app .timeline-marker {
+    display: none !important;
+  }
+
+  #app .timeline-card {
+    width: calc(100% - 24px) !important;
+    margin: 0 auto !important;
+  }
+}

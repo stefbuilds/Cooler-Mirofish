@@ -10,43 +10,53 @@ const routes = [
   {
     path: '/',
     name: 'Home',
-    component: Home
+    component: Home,
+    meta: { title: 'Deliberate | Jury Intake' }
   },
   {
     path: '/process/:projectId',
     name: 'Process',
     component: Process,
-    props: true
+    props: true,
+    meta: { title: 'Deliberate | Case Map' }
   },
   {
     path: '/simulation/:simulationId',
     name: 'Simulation',
     component: SimulationView,
-    props: true
+    props: true,
+    meta: { title: 'Deliberate | Jury Setup' }
   },
   {
     path: '/simulation/:simulationId/start',
     name: 'SimulationRun',
     component: SimulationRunView,
-    props: true
+    props: true,
+    meta: { title: 'Deliberate | Live Deliberation' }
   },
   {
     path: '/report/:reportId',
     name: 'Report',
     component: ReportView,
-    props: true
+    props: true,
+    meta: { title: 'Deliberate | Verdict Report' }
   },
   {
     path: '/interaction/:reportId',
     name: 'Interaction',
     component: InteractionView,
-    props: true
+    props: true,
+    meta: { title: 'Deliberate | Counsel Workbench' }
   }
 ]
 
 const router = createRouter({
   history: createWebHistory(),
   routes
+})
+
+router.afterEach((to) => {
+  document.title = to.meta?.title || 'Deliberate | Jury Simulation Platform'
 })
 
 export default router

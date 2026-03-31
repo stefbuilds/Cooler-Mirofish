@@ -14,12 +14,18 @@
   box-sizing: border-box;
 }
 
+html,
+body,
 #app {
-  font-family: 'JetBrains Mono', 'Space Grotesk', 'Noto Sans SC', monospace;
+  min-height: 100%;
+}
+
+#app {
+  font-family: var(--dl-body, 'Inter', system-ui, sans-serif);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  color: #000000;
-  background-color: #ffffff;
+  color: var(--dl-text, #e8e6e1);
+  background-color: var(--dl-bg, #0f1923);
 }
 
 /* 滚动条样式 */
@@ -29,15 +35,15 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f1f1;
+  background: #101923;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #000000;
+  background: #2a3a50;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #333333;
+  background: #c9a84c;
 }
 
 /* 全局按钮样式 */
