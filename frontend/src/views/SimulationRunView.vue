@@ -3,7 +3,7 @@
     <!-- Header -->
     <header class="app-header">
       <div class="header-left">
-        <div class="brand" @click="router.push('/')">MIROFISH</div>
+        <div class="brand" @click="router.push('/')">DELIBERATE</div>
       </div>
       
       <div class="header-center">
@@ -15,17 +15,15 @@
             :class="{ active: viewMode === mode }"
             @click="viewMode = mode"
           >
-            {{ { graph: $t('main.layoutGraph'), split: $t('main.layoutSplit'), workbench: $t('main.layoutWorkbench') }[mode] }}
+            {{ { graph: 'Bench View', split: 'Split View', workbench: 'Workbench' }[mode] }}
           </button>
         </div>
       </div>
 
       <div class="header-right">
-        <LanguageSwitcher />
-        <div class="step-divider"></div>
         <div class="workflow-step">
           <span class="step-num">Step 3/5</span>
-          <span class="step-name">{{ $tm('main.stepNames')[2] }}</span>
+          <span class="step-name">Live Deliberation</span>
         </div>
         <div class="step-divider"></div>
         <span class="status-indicator" :class="statusClass">
@@ -75,10 +73,7 @@ import GraphPanel from '../components/GraphPanel.vue'
 import Step3Simulation from '../components/Step3Simulation.vue'
 import { getProject, getGraphData } from '../api/graph'
 import { getSimulation, getSimulationConfig, stopSimulation, closeSimulationEnv, getEnvStatus } from '../api/simulation'
-import LanguageSwitcher from '../components/LanguageSwitcher.vue'
-import { useI18n } from 'vue-i18n'
 
-const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 
@@ -122,7 +117,7 @@ const statusClass = computed(() => {
 const statusText = computed(() => {
   if (currentStatus.value === 'error') return 'Error'
   if (currentStatus.value === 'completed') return 'Completed'
-  return 'Running'
+  return 'Deliberating'
 })
 
 const isSimulating = computed(() => currentStatus.value === 'processing')
@@ -151,7 +146,7 @@ const toggleMaximize = (target) => {
 
 const handleGoBack = async () => {
   // 在返回 Step 2 之前，先关闭正在运行的模拟
-  addLog(t('log.preparingGoBack'))
+  addLog('Preparing to return to Step 2. Closing the live jury room...')
   
   // 停止轮询
   stopGraphRefresh()
@@ -161,36 +156,36 @@ const handleGoBack = async () => {
     const envStatusRes = await getEnvStatus({ simulation_id: currentSimulationId.value })
     
     if (envStatusRes.success && envStatusRes.data?.env_alive) {
-      addLog(t('log.closingSimEnv'))
+      addLog('Closing jury room...')
       try {
         await closeSimulationEnv({ 
           simulation_id: currentSimulationId.value,
           timeout: 10
         })
-        addLog(t('log.simEnvClosed'))
+        addLog('✓ Jury room closed')
       } catch (closeErr) {
-        addLog(t('log.closeSimEnvFailed'))
+        addLog('Jury room shutdown failed. Attempting a forced stop...')
         try {
           await stopSimulation({ simulation_id: currentSimulationId.value })
-          addLog(t('log.simForceStopSuccess'))
+          addLog('✓ Deliberation force-stopped')
         } catch (stopErr) {
-          addLog(t('log.forceStopFailed', { error: stopErr.message }))
+          addLog(`Forced stop failed: ${stopErr.message}`)
         }
       }
     } else {
       // 环境未运行，检查是否需要停止进程
       if (isSimulating.value) {
-        addLog(t('log.stoppingSimProcess'))
+        addLog('Stopping deliberation process...')
         try {
           await stopSimulation({ simulation_id: currentSimulationId.value })
-          addLog(t('log.simStopped'))
+          addLog('✓ Deliberation stopped')
         } catch (err) {
-          addLog(t('log.stopSimFailed', { error: err.message }))
+          addLog(`Failed to stop deliberation: ${err.message}`)
         }
       }
     }
   } catch (err) {
-    addLog(t('log.checkStatusFailed', { error: err.message }))
+    addLog(`Failed to inspect deliberation status: ${err.message}`)
   }
   
   // 返回到 Step 2 (环境搭建)
@@ -200,13 +195,13 @@ const handleGoBack = async () => {
 const handleNextStep = () => {
   // Step3Simulation 组件会直接处理报告生成和路由跳转
   // 这个方法仅作为备用
-  addLog(t('log.enterStep4'))
+  addLog('Entered Step 4: Verdict Report')
 }
 
 // --- Data Logic ---
 const loadSimulationData = async () => {
   try {
-    addLog(t('log.loadingSimData', { id: currentSimulationId.value }))
+    addLog(`Loading deliberation data: ${currentSimulationId.value}`)
     
     // 获取 simulation 信息
     const simRes = await getSimulation(currentSimulationId.value)
@@ -218,10 +213,10 @@ const loadSimulationData = async () => {
         const configRes = await getSimulationConfig(currentSimulationId.value)
         if (configRes.success && configRes.data?.time_config?.minutes_per_round) {
           minutesPerRound.value = configRes.data.time_config.minutes_per_round
-          addLog(t('log.timeConfig', { minutes: minutesPerRound.value }))
+          addLog(`Timing configuration: ${minutesPerRound.value} minutes per round`)
         }
       } catch (configErr) {
-        addLog(t('log.timeConfigFetchFailed', { minutes: minutesPerRound.value }))
+        addLog(`Timing configuration unavailable. Using default: ${minutesPerRound.value} minutes per round`)
       }
       
       // 获取 project 信息
@@ -229,7 +224,7 @@ const loadSimulationData = async () => {
         const projRes = await getProject(simData.project_id)
         if (projRes.success && projRes.data) {
           projectData.value = projRes.data
-          addLog(t('log.projectLoadSuccess', { id: projRes.data.project_id }))
+          addLog(`Matter loaded: ${projRes.data.project_id}`)
           
           // 获取 graph 数据
           if (projRes.data.graph_id) {
@@ -238,10 +233,10 @@ const loadSimulationData = async () => {
         }
       }
     } else {
-      addLog(t('log.loadSimDataFailed', { error: simRes.error || t('common.unknownError') }))
+      addLog(`Failed to load deliberation data: ${simRes.error || 'Unknown error'}`)
     }
   } catch (err) {
-    addLog(t('log.loadException', { error: err.message }))
+    addLog(`Load error: ${err.message}`)
   }
 }
 
@@ -257,11 +252,11 @@ const loadGraph = async (graphId) => {
     if (res.success) {
       graphData.value = res.data
       if (!isSimulating.value) {
-        addLog(t('log.graphDataLoadSuccess'))
+        addLog('Case map loaded successfully')
       }
     }
   } catch (err) {
-    addLog(t('log.graphLoadFailed', { error: err.message }))
+    addLog(`Case map load failed: ${err.message}`)
   } finally {
     graphLoading.value = false
   }
@@ -278,7 +273,7 @@ let graphRefreshTimer = null
 
 const startGraphRefresh = () => {
   if (graphRefreshTimer) return
-  addLog(t('log.graphRealtimeRefreshStart'))
+  addLog('Live case map refresh enabled (30s)')
   // 立即刷新一次，然后每30秒刷新
   graphRefreshTimer = setInterval(refreshGraph, 30000)
 }
@@ -287,7 +282,7 @@ const stopGraphRefresh = () => {
   if (graphRefreshTimer) {
     clearInterval(graphRefreshTimer)
     graphRefreshTimer = null
-    addLog(t('log.graphRealtimeRefreshStop'))
+    addLog('Live case map refresh stopped')
   }
 }
 
@@ -300,11 +295,11 @@ watch(isSimulating, (newValue) => {
 }, { immediate: true })
 
 onMounted(() => {
-  addLog(t('log.simRunViewInit'))
+  addLog('Live deliberation workspace initialized')
   
   // 记录 maxRounds 配置（值已在初始化时从 query 参数获取）
   if (maxRounds.value) {
-    addLog(t('log.customRounds', { rounds: maxRounds.value }))
+    addLog(`Custom deliberation rounds: ${maxRounds.value}`)
   }
   
   loadSimulationData()
@@ -322,18 +317,18 @@ onUnmounted(() => {
   flex-direction: column;
   background: #FFF;
   overflow: hidden;
-  font-family: 'Space Grotesk', 'Noto Sans SC', system-ui, sans-serif;
+  font-family: 'Inter', system-ui, sans-serif;
 }
 
 /* Header */
 .app-header {
-  height: 60px;
-  border-bottom: 1px solid #EAEAEA;
+  height: 52px;
+  border-bottom: 1px solid #E2E2E2;
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 24px;
-  background: #FFF;
+  background: #0C1A2E;
   z-index: 100;
   position: relative;
 }
@@ -345,11 +340,13 @@ onUnmounted(() => {
 }
 
 .brand {
-  font-family: 'JetBrains Mono', monospace;
-  font-weight: 800;
-  font-size: 18px;
-  letter-spacing: 1px;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 0.82rem;
+  letter-spacing: 3px;
   cursor: pointer;
+  color: #FFFFFF;
+  text-transform: uppercase;
 }
 
 .view-switcher {
@@ -424,7 +421,7 @@ onUnmounted(() => {
   background: #CCC;
 }
 
-.status-indicator.processing .dot { background: #FF5722; animation: pulse 1s infinite; }
+.status-indicator.processing .dot { background: #C4922A; animation: pulse 1s infinite; }
 .status-indicator.completed .dot { background: #4CAF50; }
 .status-indicator.error .dot { background: #F44336; }
 

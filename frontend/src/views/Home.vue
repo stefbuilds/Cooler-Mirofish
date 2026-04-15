@@ -1,953 +1,1559 @@
 <template>
-  <div class="home-container">
-    <!-- 顶部导航栏 -->
-    <nav class="navbar">
-      <div class="nav-brand">MIROFISH</div>
-      <div class="nav-links">
-        <LanguageSwitcher />
-        <a href="https://github.com/666ghj/MiroFish" target="_blank" class="github-link">
-          {{ $t('nav.visitGithub') }} <span class="arrow">↗</span>
-        </a>
-      </div>
-    </nav>
+  <div class="home-page" id="top">
+    <div class="top-rule"></div>
 
-    <div class="main-content">
-      <!-- 上半部分：Hero 区域 -->
+    <NavbarComponent01
+      :navigation-data="navigationItems"
+      brand-href="#top"
+      search-href="#archive"
+      :source-href="sourceArchiveHref"
+    />
+
+    <main class="site-main">
       <section class="hero-section">
-        <div class="hero-left">
-          <div class="tag-row">
-            <span class="orange-tag">{{ $t('home.tagline') }}</span>
-            <span class="version-text">{{ $t('home.version') }}</span>
-          </div>
-          
-          <h1 class="main-title">
-            {{ $t('home.heroTitle1') }}<br>
-            <span class="gradient-text">{{ $t('home.heroTitle2') }}</span>
+        <div class="hero-copy">
+          <h1 class="hero-title">
+            Mock juries start at $15,000.
+            <span>Deliberate starts at $299.</span>
           </h1>
-          
-          <div class="hero-desc">
-            <p>
-              <i18n-t keypath="home.heroDesc" tag="span">
-                <template #brand><span class="highlight-bold">{{ $t('home.heroDescBrand') }}</span></template>
-                <template #agentScale><span class="highlight-orange">{{ $t('home.heroDescAgentScale') }}</span></template>
-                <template #optimalSolution><span class="highlight-code">{{ $t('home.heroDescOptimalSolution') }}</span></template>
-              </i18n-t>
-            </p>
-            <p class="slogan-text">
-              {{ $t('home.slogan') }}<span class="blinking-cursor">_</span>
-            </p>
-          </div>
-           
-          <div class="decoration-square"></div>
-        </div>
-        
-        <div class="hero-right">
-          <!-- Logo 区域 -->
-          <div class="logo-container">
-            <img src="../assets/logo/MiroFish_logo_left.jpeg" alt="MiroFish Logo" class="hero-logo" />
-          </div>
-          
-          <button class="scroll-down-btn" @click="scrollToBottom">
-            ↓
-          </button>
-        </div>
-      </section>
 
-      <!-- 下半部分：双栏布局 -->
-      <section class="dashboard-section">
-        <!-- 左栏：状态与步骤 -->
-        <div class="left-panel">
-          <div class="panel-header">
-            <span class="status-dot">■</span> {{ $t('home.systemStatus') }}
-          </div>
-          
-          <h2 class="section-title">{{ $t('home.systemReady') }}</h2>
-          <p class="section-desc">
-            {{ $t('home.systemReadyDesc') }}
+          <p class="hero-description">
+            Plaintiff-side trial lawyers should not have to choose between a
+            five-figure focus group and flying blind. Deliberate runs a full
+            simulated jury in about ninety minutes so counsel can test
+            settlement posture, opening themes, holdouts, and damages framing
+            before the real room is seated.
           </p>
-          
-          <!-- 数据指标卡片 -->
-          <div class="metrics-row">
-            <div class="metric-card">
-              <div class="metric-value">{{ $t('home.metricLowCost') }}</div>
-              <div class="metric-label">{{ $t('home.metricLowCostDesc') }}</div>
-            </div>
-            <div class="metric-card">
-              <div class="metric-value">{{ $t('home.metricHighAvail') }}</div>
-              <div class="metric-label">{{ $t('home.metricHighAvailDesc') }}</div>
-            </div>
+
+          <div class="hero-actions">
+            <a class="primary-link" href="#pricing">Review pricing math</a>
+            <a class="secondary-link" href="#strategy">See the GTM brief</a>
           </div>
 
-          <!-- 项目模拟步骤介绍 (新增区域) -->
-          <div class="steps-container">
-            <div class="steps-header">
-               <span class="diamond-icon">◇</span> {{ $t('home.workflowSequence') }}
-            </div>
-            <div class="workflow-list">
-              <div class="workflow-item">
-                <span class="step-num">01</span>
-                <div class="step-info">
-                  <div class="step-title">{{ $t('home.step01Title') }}</div>
-                  <div class="step-desc">{{ $t('home.step01Desc') }}</div>
-                </div>
-              </div>
-              <div class="workflow-item">
-                <span class="step-num">02</span>
-                <div class="step-info">
-                  <div class="step-title">{{ $t('home.step02Title') }}</div>
-                  <div class="step-desc">{{ $t('home.step02Desc') }}</div>
-                </div>
-              </div>
-              <div class="workflow-item">
-                <span class="step-num">03</span>
-                <div class="step-info">
-                  <div class="step-title">{{ $t('home.step03Title') }}</div>
-                  <div class="step-desc">{{ $t('home.step03Desc') }}</div>
-                </div>
-              </div>
-              <div class="workflow-item">
-                <span class="step-num">04</span>
-                <div class="step-info">
-                  <div class="step-title">{{ $t('home.step04Title') }}</div>
-                  <div class="step-desc">{{ $t('home.step04Desc') }}</div>
-                </div>
-              </div>
-              <div class="workflow-item">
-                <span class="step-num">05</span>
-                <div class="step-info">
-                  <div class="step-title">{{ $t('home.step05Title') }}</div>
-                  <div class="step-desc">{{ $t('home.step05Desc') }}</div>
-                </div>
-              </div>
-            </div>
+          <div class="hero-ledger" aria-label="Platform summary">
+            <article v-for="item in facts" :key="item.value" class="ledger-item">
+              <span class="ledger-value">{{ item.value }}</span>
+              <span class="ledger-label">{{ item.label }}</span>
+            </article>
           </div>
         </div>
 
-        <!-- 右栏：交互控制台 -->
-        <div class="right-panel">
-          <div class="console-box">
-            <!-- 上传区域 -->
-            <div class="console-section">
-              <div class="console-header">
-                <span class="console-label">{{ $t('home.realitySeed') }}</span>
-                <span class="console-meta">{{ $t('home.supportedFormats') }}</span>
-              </div>
-              
-              <div 
-                class="upload-zone"
-                :class="{ 'drag-over': isDragOver, 'has-files': files.length > 0 }"
-                @dragover.prevent="handleDragOver"
-                @dragleave.prevent="handleDragLeave"
-                @drop.prevent="handleDrop"
-                @click="triggerFileInput"
-              >
-                <input
-                  ref="fileInput"
-                  type="file"
-                  multiple
-                  accept=".pdf,.md,.txt"
-                  @change="handleFileSelect"
-                  style="display: none"
-                  :disabled="loading"
-                />
-                
-                <div v-if="files.length === 0" class="upload-placeholder">
-                  <div class="upload-icon">↑</div>
-                  <div class="upload-title">{{ $t('home.dragToUpload') }}</div>
-                  <div class="upload-hint">{{ $t('home.orBrowse') }}</div>
-                </div>
-                
-                <div v-else class="file-list">
-                  <div v-for="(file, index) in files" :key="index" class="file-item">
-                    <span class="file-icon">📄</span>
-                    <span class="file-name">{{ file.name }}</span>
-                    <button @click.stop="removeFile(index)" class="remove-btn">×</button>
-                  </div>
-                </div>
+        <aside class="intake-column" id="intake">
+          <SimulationLaunchEmpty @create="openLaunchWindow('create')" @import="openLaunchWindow('import')" />
+        </aside>
+      </section>
+
+      <section class="ticker-band" aria-label="Use cases">
+        <div class="ticker-track">
+          <span v-for="item in tickerItems" :key="item" class="ticker-item">{{ item }}</span>
+        </div>
+      </section>
+
+      <section class="proof-strip" aria-label="Deliberation proof points">
+        <JurorSignalChart />
+        <JurorDiscussionOrbit :show-copy="false" compact />
+      </section>
+
+      <section class="editorial-section navigator-section">
+        <div class="section-column section-column-meta">
+          <RollingNumber value="001" aria-label="Section 001" />
+          <span class="section-kicker">Case outline</span>
+        </div>
+
+        <div class="section-column section-column-main">
+          <div class="section-intro">
+            <h2>Navigate the matter like a live chamber file.</h2>
+          </div>
+
+          <div class="navigator-layout">
+            <div class="navigator-copy">
+              <p class="lead-copy">
+                This outline is keyboard navigable and built to feel like a
+                serious internal litigation tool, not a generic marketing
+                widget. Use search, arrow keys, and expand-collapse behavior to
+                move through the case structure.
+              </p>
+
+              <div class="navigator-notes">
+                <span>Arrow right expands or enters a branch.</span>
+                <span>Arrow left collapses or returns to the parent.</span>
+                <span>Up and down move through the visible outline.</span>
               </div>
             </div>
 
-            <!-- 分割线 -->
-            <div class="console-divider">
-              <span>{{ $t('home.inputParams') }}</span>
-            </div>
+            <InteractiveSidebarTree />
+          </div>
+        </div>
+      </section>
 
-            <!-- 输入区域 -->
-            <div class="console-section">
-              <div class="console-header">
-                <span class="console-label">{{ $t('home.simulationPrompt') }}</span>
-              </div>
-              <div class="input-wrapper">
-                <textarea
-                  v-model="formData.simulationRequirement"
-                  class="code-input"
-                  :placeholder="$t('home.promptPlaceholder')"
-                  rows="6"
-                  :disabled="loading"
-                ></textarea>
-                <div class="model-badge">{{ $t('home.engineBadge') }}</div>
-              </div>
-            </div>
+      <section id="about" class="manifesto-section">
+        <div class="section-column section-column-meta">
+          <RollingNumber value="002" aria-label="Section 002" />
+          <span class="section-kicker">Why it exists</span>
+        </div>
 
-            <!-- 启动按钮 -->
-            <div class="console-section btn-section">
-              <button 
-                class="start-engine-btn"
-                @click="startSimulation"
-                :disabled="!canSubmit || loading"
-              >
-                <span v-if="!loading">{{ $t('home.startEngine') }}</span>
-                <span v-else>{{ $t('home.initializing') }}</span>
-                <span class="btn-arrow">→</span>
-              </button>
+        <div class="section-column section-column-main">
+          <div class="section-intro">
+            <h2>Built for litigation teams that need more than a static mock-jury memo.</h2>
+          </div>
+
+          <div class="manifesto-grid">
+            <p class="lead-copy">
+              Deliberate is designed for lawyers preparing to stand up in court,
+              not operators collecting generic prediction scores. The platform
+              shows where reasonable doubt forms, which jurors hold the line,
+              and which arguments actually survive contact with the room.
+            </p>
+
+            <div class="manifesto-note">
+              <span class="note-label">Bench note</span>
+              <p>
+                The goal is not spectacle. It is strategic visibility into how
+                juror personas process facts, evidence, credibility, and each
+                other in motion.
+              </p>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- 历史项目数据库 -->
-      <HistoryDatabase />
-    </div>
+      <section id="capabilities" class="editorial-section trial-prep-section">
+        <div class="section-column section-column-meta">
+          <RollingNumber value="003" aria-label="Section 003" />
+          <span class="section-kicker">Trial preparation</span>
+        </div>
+
+        <div class="section-column section-column-main">
+          <div class="section-intro">
+            <h2>Everything counsel needs to test before walking into court.</h2>
+            <p class="section-summary">
+              A tighter view of what Deliberate surfaces: argument traction,
+              holdout behavior, workflow, and the core questions the homepage
+              must answer immediately.
+            </p>
+          </div>
+
+          <div class="capability-list capability-list-compact">
+            <article
+              v-for="capability in capabilities"
+              :key="capability.title"
+              class="capability-row"
+            >
+              <RollingNumber
+                class="capability-index"
+                :value="capability.number"
+                :aria-label="`Capability ${capability.number}`"
+                compact
+              />
+              <div class="capability-body">
+                <h3>{{ capability.title }}</h3>
+                <p>{{ capability.description }}</p>
+              </div>
+              <ul class="capability-points">
+                <li v-for="point in capability.points" :key="point">{{ point }}</li>
+              </ul>
+            </article>
+          </div>
+
+          <div class="trial-prep-grid">
+            <div id="process" class="trial-prep-block">
+              <div class="trial-prep-block-head">
+                <span class="trial-prep-label">Process</span>
+                <h3>How the matter moves from intake to verdict report.</h3>
+              </div>
+
+              <div class="timeline-shell timeline-shell-compact">
+                <article v-for="step in steps" :key="step.title" class="timeline-row">
+                  <RollingNumber
+                    class="timeline-number"
+                    :value="step.number"
+                    :aria-label="`Step ${step.number}`"
+                    compact
+                  />
+                  <div class="timeline-copy">
+                    <h4>{{ step.title }}</h4>
+                    <p>{{ step.description }}</p>
+                  </div>
+                </article>
+              </div>
+            </div>
+
+            <div class="trial-prep-block trial-prep-block-faq">
+              <div class="trial-prep-block-head">
+                <span class="trial-prep-label">Counsel questions</span>
+                <h3>What the homepage should answer in under a minute.</h3>
+              </div>
+
+              <div class="faq-copy faq-copy-compact">
+                <p>
+                  Deliberate should read as a serious trial-preparation
+                  instrument from the first screen, not a generic AI shell.
+                </p>
+              </div>
+
+              <div class="faq-list">
+                <article
+                  v-for="item in faqs"
+                  :key="item.id"
+                  class="faq-item"
+                  :class="{ open: openFaq === item.id }"
+                >
+                  <button class="faq-trigger" @click="toggleFaq(item.id)">
+                    <span>{{ item.question }}</span>
+                    <span class="faq-icon">{{ openFaq === item.id ? 'Close' : 'Open' }}</span>
+                  </button>
+                  <div v-if="openFaq === item.id" class="faq-answer">
+                    {{ item.answer }}
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="pricing" class="editorial-section pricing-section">
+        <div class="section-column section-column-meta">
+          <RollingNumber value="004" aria-label="Section 004" />
+          <span class="section-kicker">Pricing</span>
+        </div>
+
+        <div class="section-column section-column-main">
+          <div class="section-intro">
+            <h2>Priced against the cost of walking in blind.</h2>
+            <p class="section-summary">
+              A real mock jury runs $15,000 to $50,000 and takes six weeks to
+              schedule. Deliberate runs in ninety minutes at a rate that fits
+              inside one hour of counsel's billing.
+            </p>
+          </div>
+
+          <PricingTiers />
+        </div>
+      </section>
+
+      <section id="strategy" class="editorial-section strategy-section">
+        <div class="section-column section-column-meta">
+          <RollingNumber value="005" aria-label="Section 005" />
+          <span class="section-kicker">Go-to-market</span>
+        </div>
+
+        <div class="section-column section-column-main">
+          <div class="section-intro">
+            <h2>Position the product for plaintiff-side PI, then sell Chambers as the center.</h2>
+            <p class="section-summary">
+              The pricing ladder pulls buyers upward, the public reports prove
+              output quality, and outbound should focus on solos plus small
+              firms already paying for pre-trial intelligence.
+            </p>
+          </div>
+
+          <GoToMarketStrategy />
+        </div>
+      </section>
+
+      <section id="archive" class="archive-section">
+        <div class="archive-head">
+          <span class="section-kicker">Matter archive</span>
+          <h2>Return to prior deliberations, case maps, and verdict reports.</h2>
+        </div>
+        <HistoryDatabase />
+      </section>
+    </main>
+
+    <SimulationIntakeWindow
+      :open="launchWindowOpen"
+      :mode="launchWindowMode"
+      :files="uploadFiles"
+      :is-drag-over="isDragOver"
+      :loading="loading"
+      :can-submit="canSubmit"
+      :model-value="formData.simulationRequirement"
+      @close="closeLaunchWindow"
+      @select="handleFileSelect"
+      @dragover="handleDragOver"
+      @dragleave="handleDragLeave"
+      @drop="handleDrop"
+      @delete="removeFile"
+      @retry="retryFile"
+      @update:modelValue="formData.simulationRequirement = $event"
+      @start="startSimulation"
+    />
   </div>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { computed, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import NavbarComponent01 from '../components/shadcn-studio/blocks/navbar-component-01/navbar-component-01.vue'
 import HistoryDatabase from '../components/HistoryDatabase.vue'
-import LanguageSwitcher from '../components/LanguageSwitcher.vue'
+import InteractiveSidebarTree from '../components/InteractiveSidebarTree.vue'
+import JurorDiscussionOrbit from '../components/JurorDiscussionOrbit.vue'
+import JurorSignalChart from '../components/JurorSignalChart.vue'
+import GoToMarketStrategy from '../components/GoToMarketStrategy.vue'
+import RollingNumber from '../components/RollingNumber.vue'
+import PricingTiers from '../components/PricingTiers.vue'
+import SimulationIntakeWindow from '../components/SimulationIntakeWindow.vue'
+import SimulationLaunchEmpty from '../components/SimulationLaunchEmpty.vue'
 
 const router = useRouter()
 
-// 表单数据
-const formData = ref({
-  simulationRequirement: ''
-})
+const sourceArchiveHref = 'https://github.com/stefbuilds/Cooler-Mirofish'
 
-// 文件列表
+const navigationItems = [
+  { title: 'Home', href: '#top' },
+  { title: 'Products', href: '#capabilities' },
+  { title: 'About Us', href: '#about' },
+  { title: 'Contacts', href: '#archive' },
+]
+
+const tickerItems = [
+  'Pre-Mediation Pressure Testing',
+  'Settlement Demand Anchoring',
+  'Voir Dire Preparation',
+  'Liability Testing',
+  'Damages Framing',
+  'Holdout Identification',
+  'Theme Pressure Testing',
+]
+
+const facts = [
+  { value: '$299', label: 'First simulation price point' },
+  { value: '~90 min', label: 'Typical turn from upload to jury-room output' },
+  { value: 'Refunded', label: 'If the first run changes nothing for trial prep' },
+]
+
+const capabilities = [
+  {
+    number: '01',
+    title: 'Settlement leverage',
+    description:
+      'Use simulated verdict posture and juror language to pressure-test mediation demands before trial prep becomes irreversible.',
+    points: [
+      'Surface the facts jurors repeat back to one another',
+      'Anchor negotiation strategy with simulated room dynamics',
+      'Spot where liability or damages framing breaks down',
+    ],
+  },
+  {
+    number: '02',
+    title: 'Holdout analysis',
+    description:
+      'Identify the jurors least likely to move, understand why they resist, and see which themes create or reduce friction.',
+    points: [
+      'Spot the first durable dissenters',
+      'See what evidence changes stubborn positions',
+      'Understand where doubt hardens',
+    ],
+  },
+  {
+    number: '03',
+    title: 'Trial-week readiness',
+    description:
+      'Generate a structured report showing where opening themes land, which jurors stay skeptical, and what to sharpen before voir dire.',
+    points: [
+      'Review likely verdict direction and room temperature',
+      'Map theme strength and failure points',
+      'Turn output into bench-ready preparation notes',
+    ],
+  },
+]
+
+const steps = [
+  {
+    number: '01',
+    title: 'Case brief ingestion',
+    description:
+      'Upload briefs, motions, exhibits, and internal theory memos into a single matter workspace.',
+  },
+  {
+    number: '02',
+    title: 'Question framing',
+    description:
+      'Define the exact issue the jury must resolve, from conviction to liability to damages.',
+  },
+  {
+    number: '03',
+    title: 'Juror assembly',
+    description:
+      'Generate distinct jurors with different backgrounds, experiences, and predispositions.',
+  },
+  {
+    number: '04',
+    title: 'Live deliberation',
+    description:
+      'Watch the room evolve through the Jury Room and Court Record as arguments move or fail.',
+  },
+  {
+    number: '05',
+    title: 'Verdict reporting',
+    description:
+      'Review a bench-ready synthesis of holdouts, argument movement, and likely outcome.',
+  },
+]
+
+const faqs = [
+  {
+    id: 'brief',
+    question: 'What should I include in the case brief?',
+    answer:
+      'Upload the same materials you would rely on in a trial strategy meeting: pleadings, witness summaries, timelines, exhibits, motions, and your present framing of the case.',
+  },
+  {
+    id: 'signals',
+    question: 'Why is there no free trial?',
+    answer:
+      'A watered-down simulation teaches buyers the wrong lesson. Deliberate uses public sample reports plus a first-simulation refund so the first interaction still feels like the real product.',
+  },
+  {
+    id: 'difference',
+    question: 'What does Deliberate reveal after a run?',
+    answer:
+      'You can inspect likely verdict direction, argument effectiveness, holdout behavior, vote movement, and the reasoning patterns that caused jurors to shift or stay fixed.',
+  },
+  {
+    id: 'annual',
+    question: 'Who should buy Chambers Annual instead of monthly?',
+    answer:
+      'Firms with a predictable trial calendar and annual tech budgets. It behaves like one purchase order, one onboarding motion, and a pooled bank of simulations for the year.',
+  },
+]
+
+const formData = ref({ simulationRequirement: '' })
 const files = ref([])
-
-// 状态
 const loading = ref(false)
-const error = ref('')
 const isDragOver = ref(false)
+const openFaq = ref('brief')
+const launchWindowOpen = ref(false)
+const launchWindowMode = ref('create')
+const uploadTimers = new Map()
 
-// 文件输入引用
-const fileInput = ref(null)
+const uploadFiles = computed(() =>
+  files.value.map((entry) => ({
+    id: entry.id,
+    name: entry.file.name,
+    size: entry.file.size,
+    type: entry.file.type,
+    progress: entry.progress,
+    failed: entry.failed,
+  }))
+)
 
-// 计算属性:是否可以提交
-const canSubmit = computed(() => {
-  return formData.value.simulationRequirement.trim() !== '' && files.value.length > 0
-})
+const canSubmit = computed(
+  () => formData.value.simulationRequirement.trim() !== '' && files.value.length > 0
+)
 
-// 触发文件选择
-const triggerFileInput = () => {
-  if (!loading.value) {
-    fileInput.value?.click()
-  }
+const openLaunchWindow = (mode = 'create') => {
+  launchWindowMode.value = mode
+  launchWindowOpen.value = true
 }
 
-// 处理文件选择
+const closeLaunchWindow = () => {
+  launchWindowOpen.value = false
+}
+
 const handleFileSelect = (event) => {
-  const selectedFiles = Array.from(event.target.files)
-  addFiles(selectedFiles)
+  addFiles(Array.from(event.target.files || []))
 }
 
-// 处理拖拽相关
-const handleDragOver = (e) => {
-  if (!loading.value) {
-    isDragOver.value = true
-  }
+const handleDragOver = () => {
+  if (!loading.value) isDragOver.value = true
 }
 
-const handleDragLeave = (e) => {
+const handleDragLeave = () => {
   isDragOver.value = false
 }
 
 const handleDrop = (e) => {
   isDragOver.value = false
   if (loading.value) return
-  
-  const droppedFiles = Array.from(e.dataTransfer.files)
-  addFiles(droppedFiles)
+  addFiles(Array.from(e.dataTransfer.files || []))
 }
 
-// 添加文件
+const createFileId = (file) => {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+    return crypto.randomUUID()
+  }
+
+  return `${file.name}-${file.lastModified}-${file.size}-${Math.random().toString(36).slice(2)}`
+}
+
+const startUploadProgress = (id) => {
+  let progress = 0
+
+  const timer = window.setInterval(() => {
+    progress = Math.min(progress + Math.ceil(Math.random() * 18), 100)
+
+    const target = files.value.find((entry) => entry.id === id)
+    if (!target) {
+      window.clearInterval(timer)
+      uploadTimers.delete(id)
+      return
+    }
+
+    target.progress = progress
+    target.failed = false
+
+    if (progress >= 100) {
+      window.clearInterval(timer)
+      uploadTimers.delete(id)
+    }
+  }, 90)
+
+  uploadTimers.set(id, timer)
+}
+
 const addFiles = (newFiles) => {
-  const validFiles = newFiles.filter(file => {
-    const ext = file.name.split('.').pop().toLowerCase()
+  const validFiles = newFiles.filter((file) => {
+    const ext = file.name.split('.').pop()?.toLowerCase()
     return ['pdf', 'md', 'txt'].includes(ext)
   })
-  files.value.push(...validFiles)
+
+  const entries = validFiles.map((file) => ({
+    id: createFileId(file),
+    file,
+    progress: 0,
+    failed: false,
+  }))
+
+  files.value.push(...entries)
+  entries.forEach((entry) => startUploadProgress(entry.id))
 }
 
-// 移除文件
-const removeFile = (index) => {
-  files.value.splice(index, 1)
+const removeFile = (id) => {
+  const timer = uploadTimers.get(id)
+  if (timer) {
+    window.clearInterval(timer)
+    uploadTimers.delete(id)
+  }
+
+  files.value = files.value.filter((entry) => entry.id !== id)
 }
 
-// 滚动到底部
-const scrollToBottom = () => {
-  window.scrollTo({
-    top: document.body.scrollHeight,
-    behavior: 'smooth'
-  })
+const retryFile = (id) => {
+  const target = files.value.find((entry) => entry.id === id)
+  if (!target) return
+
+  const timer = uploadTimers.get(id)
+  if (timer) {
+    window.clearInterval(timer)
+    uploadTimers.delete(id)
+  }
+
+  target.progress = 0
+  target.failed = false
+  startUploadProgress(id)
 }
 
-// 开始模拟 - 立即跳转，API调用在Process页面进行
+const toggleFaq = (id) => {
+  openFaq.value = openFaq.value === id ? null : id
+}
+
 const startSimulation = () => {
   if (!canSubmit.value || loading.value) return
-  
-  // 存储待上传的数据
+
   import('../store/pendingUpload.js').then(({ setPendingUpload }) => {
-    setPendingUpload(files.value, formData.value.simulationRequirement)
-    
-    // 立即跳转到Process页面（使用特殊标识表示新建项目）
+    setPendingUpload(
+      files.value.map((entry) => entry.file),
+      formData.value.simulationRequirement
+    )
+    closeLaunchWindow()
     router.push({
       name: 'Process',
-      params: { projectId: 'new' }
+      params: { projectId: 'new' },
     })
   })
 }
+
+onUnmounted(() => {
+  uploadTimers.forEach((timer) => window.clearInterval(timer))
+  uploadTimers.clear()
+})
 </script>
 
 <style scoped>
-/* 全局变量与重置 */
-:root {
-  --black: #000000;
-  --white: #FFFFFF;
-  --orange: #FF4500;
-  --gray-light: #F5F5F5;
-  --gray-text: #666666;
-  --border: #E5E5E5;
-  /* 
-    使用 Space Grotesk 作为主要标题字体，JetBrains Mono 作为代码/标签字体
-    确保已在 index.html 引入这些 Google Fonts 
-  */
-  --font-mono: 'JetBrains Mono', monospace;
-  --font-sans: 'Space Grotesk', 'Noto Sans SC', system-ui, sans-serif;
-  --font-cn: 'Noto Sans SC', system-ui, sans-serif;
-}
-
-.home-container {
+.home-page {
+  --page-bg: #0b0a09;
+  --page-bg-soft: #13110f;
+  --panel-bg: #171411;
+  --panel-border: rgba(255, 255, 255, 0.08);
+  --text-strong: #f2e8da;
+  --text-body: #d6cab9;
+  --text-muted: #9d907f;
+  --accent: #ff7f32;
+  --accent-soft: rgba(255, 127, 50, 0.14);
+  --accent-line: rgba(255, 127, 50, 0.38);
+  --nav-rail-offset: 0px;
   min-height: 100vh;
-  background: var(--white);
-  font-family: var(--font-sans);
-  color: var(--black);
+  color: var(--text-strong);
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    radial-gradient(circle at 50% 0%, rgba(255, 127, 50, 0.1), transparent 22%),
+    linear-gradient(180deg, #080707 0%, #0b0a09 52%, #0d0b0a 100%);
+  background-size: 32px 32px, 32px 32px, auto, auto;
 }
 
-/* 顶部导航 */
-.navbar {
-  height: 60px;
-  background: var(--black);
-  color: var(--white);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0 40px;
+#about,
+#capabilities,
+#process,
+#pricing,
+#strategy,
+#archive {
+  scroll-margin-top: 112px;
 }
 
-.nav-brand {
-  font-family: var(--font-mono);
-  font-weight: 800;
-  letter-spacing: 1px;
-  font-size: 1.2rem;
+.top-rule {
+  height: 2px;
+  width: calc(100% - var(--nav-rail-offset));
+  margin-left: var(--nav-rail-offset);
+  background: linear-gradient(90deg, rgba(255, 127, 50, 0.82), rgba(255, 127, 50, 0.16));
 }
 
-.nav-links {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.github-link {
-  color: var(--white);
-  text-decoration: none;
-  font-family: var(--font-mono);
-  font-size: 0.9rem;
-  font-weight: 500;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  transition: opacity 0.2s;
-}
-
-.github-link:hover {
-  opacity: 0.8;
-}
-
-.arrow {
-  font-family: sans-serif;
-}
-
-/* 主要内容区 */
-.main-content {
-  max-width: 1400px;
+.site-header,
+.site-main {
+  width: min(1400px, calc(100% - 48px));
   margin: 0 auto;
-  padding: 60px 40px;
 }
 
-/* Hero 区域 */
-.hero-section {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 80px;
-  position: relative;
-}
-
-.hero-left {
-  flex: 1;
-  padding-right: 60px;
-}
-
-.tag-row {
-  display: flex;
+.site-header {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 15px;
-  margin-bottom: 25px;
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
+  gap: 24px;
+  padding: 10px 0 6px;
 }
 
-.orange-tag {
-  background: var(--orange);
-  color: var(--white);
-  padding: 4px 10px;
-  font-weight: 700;
-  letter-spacing: 1px;
+.site-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.brand-mark {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  border: 1px solid var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 1.1rem;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.brand-name {
+  font-family: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  font-size: 1.28rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.brand-tagline {
+  color: var(--text-muted);
   font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
-.version-text {
-  color: #999;
-  font-weight: 500;
-  letter-spacing: 0.5px;
-}
-
-.main-title {
-  font-size: 4.5rem;
-  line-height: 1.2;
-  font-weight: 500;
-  margin: 0 0 40px 0;
-  letter-spacing: -2px;
-  color: var(--black);
-}
-
-.gradient-text {
-  background: linear-gradient(90deg, #000000 0%, #444444 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  display: inline-block;
-}
-
-.hero-desc {
-  font-size: 1.05rem;
-  line-height: 1.8;
-  color: var(--gray-text);
-  max-width: 640px;
-  margin-bottom: 50px;
-  font-weight: 400;
-  text-align: justify;
-}
-
-.hero-desc p {
-  margin-bottom: 1.5rem;
-}
-
-.highlight-bold {
-  color: var(--black);
-  font-weight: 700;
-}
-
-.highlight-orange {
-  color: var(--orange);
-  font-weight: 700;
-  font-family: var(--font-mono);
-}
-
-.highlight-code {
-  background: rgba(0, 0, 0, 0.05);
-  padding: 2px 6px;
-  border-radius: 2px;
-  font-family: var(--font-mono);
-  font-size: 0.9em;
-  color: var(--black);
-  font-weight: 600;
-}
-
-.slogan-text {
-  font-size: 1.2rem;
-  font-weight: 520;
-  color: var(--black);
-  letter-spacing: 1px;
-  border-left: 3px solid var(--orange);
-  padding-left: 15px;
-  margin-top: 20px;
-}
-
-.blinking-cursor {
-  color: var(--orange);
-  animation: blink 1s step-end infinite;
-  font-weight: 700;
-}
-
-@keyframes blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
-}
-
-.decoration-square {
-  width: 16px;
-  height: 16px;
-  background: var(--orange);
-}
-
-.hero-right {
-  flex: 0.8;
+.site-nav {
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: flex-end;
-}
-
-.logo-container {
-  width: 100%;
-  display: flex;
-  justify-content: flex-end;
-  padding-right: 40px;
-}
-
-.hero-logo {
-  max-width: 500px; /* 调整logo大小 */
-  width: 100%;
-}
-
-.scroll-down-btn {
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--border);
-  background: transparent;
-  display: flex;
-  align-items: center;
   justify-content: center;
-  cursor: pointer;
-  color: var(--orange);
-  font-size: 1.2rem;
-  transition: all 0.2s;
+  gap: 22px;
 }
 
-.scroll-down-btn:hover {
-  border-color: var(--orange);
+.site-nav a,
+.header-link {
+  color: var(--text-body);
+  text-decoration: none;
+  font-size: 0.8rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  transition: color 160ms ease;
 }
 
-/* Dashboard 双栏布局 */
-.dashboard-section {
-  display: flex;
-  gap: 60px;
-  border-top: 1px solid var(--border);
-  padding-top: 60px;
-  align-items: flex-start;
+.site-nav a:hover,
+.header-link:hover {
+  color: var(--accent);
 }
 
-.dashboard-section .left-panel,
-.dashboard-section .right-panel {
+.site-nav a:focus-visible,
+.header-link:focus-visible,
+.primary-link:focus-visible,
+.secondary-link:focus-visible,
+.cta-button:focus-visible,
+.faq-trigger:focus-visible {
+  outline: 1px solid rgba(255, 127, 50, 0.72);
+  outline-offset: 4px;
+}
+
+.site-main {
+  padding-bottom: 72px;
+}
+
+.hero-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1.14fr) minmax(360px, 470px);
+  gap: clamp(2rem, 4vw, 4.5rem);
+  align-items: start;
+  padding: 0 0 clamp(1.3rem, 3vw, 2.2rem);
+}
+
+.hero-copy {
   display: flex;
   flex-direction: column;
-}
-
-/* 左侧面板 */
-.left-panel {
-  flex: 0.8;
-}
-
-.panel-header {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  color: #999;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 20px;
-}
-
-.status-dot {
-  color: var(--orange);
-  font-size: 0.8rem;
-}
-
-.section-title {
-  font-size: 2rem;
-  font-weight: 520;
-  margin: 0 0 15px 0;
-}
-
-.section-desc {
-  color: var(--gray-text);
-  margin-bottom: 25px;
-  line-height: 1.6;
-}
-
-.metrics-row {
-  display: flex;
-  gap: 20px;
-  margin-bottom: 15px;
-}
-
-.metric-card {
-  border: 1px solid var(--border);
-  padding: 20px 30px;
-  min-width: 150px;
-}
-
-.metric-value {
-  font-family: var(--font-mono);
-  font-size: 1.8rem;
-  font-weight: 520;
-  margin-bottom: 5px;
-}
-
-.metric-label {
-  font-size: 0.85rem;
-  color: #999;
-}
-
-/* 项目模拟步骤介绍 */
-.steps-container {
-  border: 1px solid var(--border);
-  padding: 30px;
-  position: relative;
-}
-
-.steps-header {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  color: #999;
-  margin-bottom: 25px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.diamond-icon {
-  font-size: 1.2rem;
-  line-height: 1;
-}
-
-.workflow-list {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.workflow-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 20px;
-}
-
-.step-num {
-  font-family: var(--font-mono);
-  font-weight: 700;
-  color: var(--black);
-  opacity: 0.3;
-}
-
-.step-info {
-  flex: 1;
-}
-
-.step-title {
-  font-weight: 520;
-  font-size: 1rem;
-  margin-bottom: 4px;
-}
-
-.step-desc {
-  font-size: 0.85rem;
-  color: var(--gray-text);
-}
-
-/* 右侧交互控制台 */
-.right-panel {
-  flex: 1.2;
-}
-
-.console-box {
-  border: 1px solid #CCC; /* 外部实线 */
-  padding: 8px; /* 内边距形成双重边框感 */
-}
-
-.console-section {
-  padding: 20px;
-}
-
-.console-section.btn-section {
+  gap: 14px;
+  min-width: 0;
   padding-top: 0;
 }
 
-.console-header {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 15px;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: #666;
-}
-
-.upload-zone {
-  border: 1px dashed #CCC;
-  height: 200px;
-  overflow-y: auto;
-  display: flex;
+.panel-label,
+.panel-chip,
+.section-kicker,
+.file-ext,
+.note-label,
+.question-label {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
-  transition: all 0.3s;
-  background: #FAFAFA;
+  width: fit-content;
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--panel-border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-body);
+  font-size: 0.71rem;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
 }
 
-.upload-zone.has-files {
+.hero-title,
+.panel-title,
+.section-intro h2,
+.capability-body h3,
+.timeline-copy h3,
+.archive-head h2 {
+  margin: 0;
+  font-family: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  font-kerning: normal;
+}
+
+.hero-title {
+  max-width: 12ch;
+  font-size: clamp(4.2rem, 8.5vw, 8.25rem);
+  line-height: 0.89;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+  margin-top: -8px;
+}
+
+.hero-title span {
+  display: block;
+  color: #f8b37f;
+  font-style: italic;
+  font-weight: 400;
+}
+
+.hero-description,
+.lead-copy,
+.section-summary,
+.timeline-copy p,
+.capability-body p,
+.faq-copy p,
+.faq-answer,
+.manifesto-note p,
+.footnote-value,
+.drop-empty span {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--text-body);
+  font-size: 1.02rem;
+  line-height: 1.85;
+}
+
+.hero-description {
+  max-width: 58ch;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-top: 2px;
+}
+
+.primary-link,
+.secondary-link,
+.cta-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 0 20px;
+  border-radius: 999px;
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.76rem;
+  font-weight: 700;
+  transition:
+    transform 160ms ease,
+    background 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.primary-link,
+.cta-button {
+  border: 1px solid rgba(255, 127, 50, 0.72);
+  background: var(--accent);
+  color: #21120a;
+}
+
+.primary-link:hover,
+.cta-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: #ff9153;
+}
+
+.secondary-link {
+  border: 1px solid var(--panel-border);
+  color: var(--text-strong);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.secondary-link:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent-line);
+  color: var(--accent);
+}
+
+.hero-ledger {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 2px;
+  padding-top: 16px;
+  border-top: 1px solid var(--panel-border);
+}
+
+.ledger-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ledger-value {
+  color: var(--text-strong);
+  font-family: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  font-size: clamp(1.35rem, 2vw, 1.8rem);
+}
+
+.ledger-label {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  line-height: 1.7;
+}
+
+.intake-column {
+  position: sticky;
+  top: 28px;
+}
+
+.intake-panel {
+  position: relative;
+  padding: 24px;
+  border-radius: 32px;
+  border: 1px solid var(--panel-border);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.02)),
+    rgba(23, 20, 17, 0.92);
+  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.34);
+  overflow: hidden;
+}
+
+.intake-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255, 127, 50, 0.85), transparent 45%);
+}
+
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.panel-title {
+  font-size: clamp(2rem, 4vw, 2.4rem);
+  line-height: 0.98;
+}
+
+.panel-chip {
+  color: var(--accent);
+  background: rgba(255, 127, 50, 0.08);
+  border-color: rgba(255, 127, 50, 0.2);
+}
+
+.panel-divider,
+.archive-section {
+  border-top: 1px solid var(--panel-border);
+}
+
+.panel-divider {
+  margin: 18px 0;
+}
+
+.panel-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-body);
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.section-meta {
+  color: var(--text-muted);
+}
+
+.drop-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-radius: 20px;
+  border: 1px solid var(--panel-border);
+  background: rgba(8, 8, 8, 0.94);
+  overflow: hidden;
+}
+
+.drop-zone {
+  min-height: 235px;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease,
+    transform 160ms ease;
+}
+
+.drop-zone:hover,
+.drop-zone.dragging {
+  border-color: var(--accent-line);
+  background: rgba(10, 10, 10, 0.96);
+  transform: translateY(-1px);
+}
+
+.drop-zone.filled {
+  justify-content: flex-start;
+}
+
+.terminal-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 46px;
+  padding: 0 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.terminal-dots {
+  display: inline-flex;
+  gap: 8px;
+}
+
+.terminal-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+}
+
+.terminal-dot-red {
+  background: #ef4444;
+}
+
+.terminal-dot-yellow {
+  background: #eab308;
+}
+
+.terminal-dot-green {
+  background: #22c55e;
+}
+
+.terminal-title,
+.terminal-prompt,
+.terminal-muted,
+.file-name,
+.file-remove,
+.question-input {
+  font-family:
+    'SFMono-Regular',
+    'Consolas',
+    'Liberation Mono',
+    'Menlo',
+    monospace;
+}
+
+.terminal-title {
+  color: var(--text-body);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+}
+
+.terminal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 18px 20px;
+}
+
+.terminal-prompt {
+  margin: 0;
+  color: #75f59f;
+  font-size: 0.88rem;
+}
+
+.terminal-muted {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+}
+
+.drop-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  justify-content: center;
+  min-height: 188px;
+  text-align: left;
   align-items: flex-start;
 }
 
-.upload-zone:hover {
-  background: #F0F0F0;
-  border-color: #999;
+.drop-empty strong {
+  color: var(--text-strong);
+  font-size: 1rem;
+  font-weight: 600;
 }
 
-.upload-placeholder {
-  text-align: center;
-}
-
-.upload-icon {
-  width: 40px;
-  height: 40px;
-  border: 1px solid #DDD;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto 15px;
-  color: #999;
-}
-
-.upload-title {
-  font-weight: 500;
-  font-size: 0.9rem;
-  margin-bottom: 5px;
-}
-
-.upload-hint {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: #999;
+.drop-icon {
+  display: none;
 }
 
 .file-list {
   width: 100%;
-  padding: 15px;
+  list-style: none;
+  margin: 0;
+  padding: 18px;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.file-item {
-  display: flex;
+.file-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px;
   align-items: center;
-  background: var(--white);
-  padding: 8px 12px;
-  border: 1px solid #EEE;
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
+  padding: 12px 14px;
+  border-radius: 18px;
+  border: 1px solid var(--panel-border);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.file-ext {
+  background: rgba(255, 127, 50, 0.08);
+  color: var(--accent);
+  border-color: rgba(255, 127, 50, 0.18);
 }
 
 .file-name {
-  flex: 1;
-  margin: 0 10px;
+  min-width: 0;
+  color: var(--text-body);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.remove-btn {
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-size: 1.2rem;
-  color: #999;
-}
-
-.console-divider {
-  display: flex;
-  align-items: center;
-  margin: 10px 0;
-}
-
-.console-divider::before,
-.console-divider::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: #EEE;
-}
-
-.console-divider span {
-  padding: 0 15px;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  color: #BBB;
-  letter-spacing: 1px;
-}
-
-.input-wrapper {
-  position: relative;
-  border: 1px solid #DDD;
-  background: #FAFAFA;
-}
-
-.code-input {
-  width: 100%;
+.file-remove {
   border: none;
   background: transparent;
-  padding: 20px;
-  font-family: var(--font-mono);
-  font-size: 0.9rem;
-  line-height: 1.6;
-  resize: vertical;
-  outline: none;
-  min-height: 150px;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
 }
 
-.model-badge {
-  position: absolute;
-  bottom: 10px;
-  right: 15px;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  color: #AAA;
+.file-remove:hover {
+  color: var(--accent);
 }
 
-.start-engine-btn {
+.question-stack {
+  display: grid;
+  gap: 10px;
+}
+
+.question-prompt {
+  font-size: 0.82rem;
+}
+
+.cta-button {
   width: 100%;
-  background: var(--black);
-  color: var(--white);
-  border: none;
-  padding: 20px;
-  font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: 1.1rem;
+  justify-content: space-between;
+  margin-top: 18px;
+}
+
+.cta-button:disabled {
+  opacity: 0.44;
+  transform: none;
+  cursor: not-allowed;
+}
+
+.panel-footnotes {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.footnote {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--panel-border);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.footnote-label {
+  color: var(--text-muted);
+  font-size: 0.69rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.ticker-band {
+  overflow: hidden;
+  margin: clamp(1.1rem, 3vw, 1.8rem) 0;
+  padding: 12px 0;
+  border-top: 1px solid var(--panel-border);
+  border-bottom: 1px solid var(--panel-border);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.proof-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+  margin: 0 0 clamp(1.4rem, 3vw, 2rem);
+}
+
+.ticker-track {
+  display: flex;
+  gap: 18px;
+  min-width: max-content;
+}
+
+.ticker-item {
+  color: var(--text-body);
+  font-size: 0.77rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.ticker-item::after {
+  content: "/";
+  margin-left: 18px;
+  color: var(--accent);
+}
+
+.manifesto-section,
+.editorial-section {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr);
+  gap: clamp(1rem, 3vw, 2.2rem);
+  padding: clamp(1.5rem, 3vw, 2.3rem) 0;
+  border-top: 1px solid var(--panel-border);
+}
+
+.navigator-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  gap: clamp(1.25rem, 3vw, 2.25rem);
+  align-items: start;
+}
+
+.navigator-copy {
+  display: grid;
+  gap: 18px;
+}
+
+.navigator-notes {
+  display: grid;
+  gap: 10px;
+}
+
+.navigator-notes span {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  line-height: 1.7;
+}
+
+.section-column-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.section-index {
+  color: var(--accent);
+  font-family: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  font-size: clamp(2rem, 3vw, 2.8rem);
+  line-height: 1;
+}
+
+.section-column-main {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.section-intro {
+  display: grid;
+  gap: 8px;
+}
+
+.section-intro h2,
+.archive-head h2 {
+  max-width: 14ch;
+  font-size: clamp(2.3rem, 4vw, 4.1rem);
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.manifesto-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(270px, 0.75fr);
+  gap: clamp(1.25rem, 3vw, 2rem);
+  align-items: start;
+}
+
+.lead-copy {
+  max-width: 54ch;
+}
+
+.manifesto-note {
+  display: grid;
+  gap: 12px;
+  padding: 24px;
+  border-radius: 28px;
+  border: 1px solid var(--panel-border);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.note-label {
+  color: var(--accent);
+  background: rgba(255, 127, 50, 0.08);
+  border-color: rgba(255, 127, 50, 0.18);
+}
+
+.capability-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.trial-prep-section .section-column-main {
+  gap: 16px;
+}
+
+.capability-list-compact .capability-row {
+  grid-template-columns: 4.4rem minmax(0, 1.05fr) minmax(220px, 0.8fr);
+  gap: 14px;
+  padding: 14px 0;
+}
+
+.capability-row {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr) minmax(240px, 0.82fr);
+  gap: 18px;
+  padding: 18px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.capability-row:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.capability-index,
+.timeline-number {
+  color: var(--accent);
+  font-family: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+.capability-body {
+  display: grid;
+  gap: 8px;
+}
+
+.capability-body h3,
+.timeline-copy h3 {
+  font-size: clamp(1.5rem, 2vw, 1.95rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+.capability-points {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text-body);
+  line-height: 1.65;
+}
+
+.section-summary {
+  max-width: 48ch;
+}
+
+.trial-prep-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.trial-prep-block {
+  display: grid;
+  gap: 14px;
+  padding: 18px 18px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.trial-prep-block-head {
+  display: grid;
+  gap: 8px;
+}
+
+.trial-prep-label {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 28px;
+  padding: 0 11px;
+  border: 1px solid rgba(255, 127, 50, 0.18);
+  background: rgba(255, 127, 50, 0.08);
+  color: var(--accent);
+  font-size: 0.69rem;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.trial-prep-block-head h3,
+.timeline-copy h4 {
+  margin: 0;
+  font-family: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  color: var(--text-strong);
+}
+
+.trial-prep-block-head h3 {
+  font-size: clamp(1.5rem, 2.2vw, 2rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  max-width: 18ch;
+}
+
+.timeline-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.timeline-shell-compact {
+  gap: 0;
+}
+
+.timeline-row {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.timeline-shell-compact .timeline-row {
+  grid-template-columns: 4.2rem minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px 0;
+}
+
+.timeline-copy {
+  display: grid;
+  gap: 8px;
+}
+
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.faq-item {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.faq-trigger {
+  width: 100%;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  letter-spacing: 1px;
-  position: relative;
-  overflow: hidden;
-}
-
-/* 可点击状态（非禁用） */
-.start-engine-btn:not(:disabled) {
-  background: var(--black);
-  border: 1px solid var(--black);
-  animation: pulse-border 2s infinite;
-}
-
-.start-engine-btn:hover:not(:disabled) {
-  background: var(--orange);
-  border-color: var(--orange);
-  transform: translateY(-2px);
-}
-
-.start-engine-btn:active:not(:disabled) {
-  transform: translateY(0);
-}
-
-.start-engine-btn:disabled {
-  background: #E5E5E5;
-  color: #999;
-  cursor: not-allowed;
-  transform: none;
-  border: 1px solid #E5E5E5;
-}
-
-/* 引导动画：微妙的边框脉冲 */
-@keyframes pulse-border {
-  0% { box-shadow: 0 0 0 0 rgba(0, 0, 0, 0.2); }
-  70% { box-shadow: 0 0 0 6px rgba(0, 0, 0, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(0, 0, 0, 0); }
-}
-
-/* 响应式适配 */
-@media (max-width: 1024px) {
-  .dashboard-section {
-    flex-direction: column;
-  }
-  
-  .hero-section {
-    flex-direction: column;
-  }
-  
-  .hero-left {
-    padding-right: 0;
-    margin-bottom: 40px;
-  }
-  
-  .hero-logo {
-    max-width: 200px;
-    margin-bottom: 20px;
-  }
-}
-</style>
-
-<style>
-/* English locale adjustments (unscoped to target html[lang]) */
-html[lang="en"] .main-title {
-  font-size: 3.5rem;
-  font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  letter-spacing: -1px;
-}
-
-html[lang="en"] .hero-desc {
+  gap: 16px;
+  padding: 16px 0;
+  border: none;
+  background: transparent;
+  color: var(--text-strong);
   text-align: left;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  letter-spacing: 0;
+  cursor: pointer;
+  font-size: 1rem;
 }
 
-html[lang="en"] .slogan-text {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  letter-spacing: 0;
+.faq-icon {
+  color: var(--accent);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
-html[lang="en"] .tag-row {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+.faq-answer {
+  padding: 0 0 14px;
 }
 
-html[lang="en"] .navbar .nav-links {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+.faq-copy-compact p {
+  max-width: 46ch;
+  font-size: 0.95rem;
+  line-height: 1.7;
 }
 
-/* Left pane: system status + workflow */
-html[lang="en"] .status-section {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+.archive-section {
+  margin-top: clamp(1.5rem, 3vw, 2.2rem);
+  padding-top: clamp(1.5rem, 3vw, 2.2rem);
 }
 
-html[lang="en"] .status-section .status-ready {
-  font-size: 1.6rem;
+.archive-head {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 24px;
 }
 
-html[lang="en"] .status-section .metric-value {
-  font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  font-size: 1.4rem;
+@media (max-width: 1180px) {
+  .site-header,
+  .hero-section,
+  .manifesto-section,
+  .editorial-section,
+  .manifesto-grid,
+  .trial-prep-grid,
+  .capability-row,
+  .navigator-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .site-header {
+    justify-items: start;
+  }
+
+  .site-nav {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  .hero-ledger {
+    grid-template-columns: 1fr;
+  }
+
+  .proof-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .intake-column {
+    position: static;
+  }
+
+  .capability-list-compact .capability-row,
+  .capability-row,
+  .timeline-row {
+    gap: 12px;
+  }
 }
 
-html[lang="en"] .workflow-list .step-title {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+@media (min-width: 1100px) {
+  .home-page {
+    --nav-rail-offset: 304px;
+    padding-left: var(--nav-rail-offset);
+  }
+
+  .site-main {
+    width: min(1320px, calc(100% - 64px));
+  }
 }
 
-html[lang="en"] .workflow-list .step-desc {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
-  font-size: 0.72rem !important;
-  line-height: 1.4 !important;
-}
+@media (max-width: 760px) {
+  .site-header,
+  .site-main {
+    width: min(100%, calc(100% - 28px));
+  }
 
-html[lang="en"] .workflow-list {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  .hero-title,
+  .section-intro h2,
+  .archive-head h2 {
+    max-width: none;
+  }
+
+  .hero-actions {
+    flex-direction: column;
+  }
+
+  .primary-link,
+  .secondary-link,
+  .cta-button {
+    width: 100%;
+  }
+
+  .panel-head,
+  .section-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ticker-band {
+    padding: 12px 0;
+  }
 }
 </style>

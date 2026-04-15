@@ -293,17 +293,15 @@ watch(() => props.systemLogs.length, () => {
 
 .step-card {
   background: #FFF;
-  border-radius: 8px;
   padding: 20px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-  border: 1px solid #EAEAEA;
-  transition: all 0.3s ease;
-  position: relative; /* For absolute overlay */
+  border: 1px solid #E2E2E2;
+  transition: border-color 0.2s ease;
+  position: relative;
 }
 
 .step-card.active {
-  border-color: #FF5722;
-  box-shadow: 0 4px 12px rgba(255, 87, 34, 0.08);
+  border-color: #C4922A;
+  border-left: 2px solid #C4922A;
 }
 
 .card-header {
@@ -345,10 +343,10 @@ watch(() => props.systemLogs.length, () => {
   text-transform: uppercase;
 }
 
-.badge.success { background: #E8F5E9; color: #2E7D32; }
-.badge.processing { background: #FF5722; color: #FFF; }
-.badge.accent { background: #FF5722; color: #FFF; }
-.badge.pending { background: #F5F5F5; color: #999; }
+.badge.success    { background: #F0FAF0; color: #166534; }
+.badge.processing { background: #C4922A; color: #FFF; }
+.badge.accent     { background: #111; color: #FFF; }
+.badge.pending    { background: #F5F5F5; color: #999; }
 
 .api-note {
   font-family: 'JetBrains Mono', monospace;
@@ -391,22 +389,19 @@ watch(() => props.systemLogs.length, () => {
 
 .entity-tag {
   background: #F5F5F5;
-  border: 1px solid #EEE;
-  padding: 4px 10px;
-  border-radius: 4px;
+  border: 1px solid #E8E8E8;
+  padding: 3px 10px;
   font-size: 11px;
-  color: #333;
+  color: #444;
   font-family: 'JetBrains Mono', monospace;
-  transition: all 0.2s;
+  transition: background 0.15s, border-color 0.15s;
 }
 
-.entity-tag.clickable {
-    cursor: pointer;
-}
+.entity-tag.clickable { cursor: pointer; }
 
 .entity-tag.clickable:hover {
-    background: #E0E0E0;
-    border-color: #CCC;
+  background: #EBEBEB;
+  border-color: #BBBBBB;
 }
 
 /* Ontology Detail Overlay */
@@ -574,52 +569,55 @@ watch(() => props.systemLogs.length, () => {
 .stats-grid {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
-  gap: 12px;
-  background: #F9F9F9;
-  padding: 16px;
-  border-radius: 6px;
+  gap: 1px;
+  background: #E2E2E2;
+  border: 1px solid #E2E2E2;
+  overflow: hidden;
 }
 
 .stat-card {
   text-align: center;
+  background: #FAFAFA;
+  padding: 14px 12px;
 }
 
 .stat-value {
   display: block;
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 700;
-  color: #000;
+  color: #111;
   font-family: 'JetBrains Mono', monospace;
+  line-height: 1;
 }
 
 .stat-label {
   font-size: 9px;
-  color: #999;
+  color: #AAAAAA;
   text-transform: uppercase;
-  margin-top: 4px;
+  letter-spacing: 0.5px;
+  margin-top: 5px;
   display: block;
 }
 
 /* Step 03 Button */
 .action-btn {
   width: 100%;
-  background: #000;
+  background: #111;
   color: #FFF;
   border: none;
-  padding: 14px;
-  border-radius: 4px;
+  padding: 13px;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  transition: opacity 0.2s;
+  transition: background 0.2s;
+  letter-spacing: 0.3px;
 }
 
-.action-btn:hover:not(:disabled) {
-  opacity: 0.8;
-}
+.action-btn:hover:not(:disabled) { background: #C4922A; }
 
 .action-btn:disabled {
-  background: #CCC;
+  background: #E0E0E0;
+  color: #AAAAAA;
   cursor: not-allowed;
 }
 
@@ -628,7 +626,7 @@ watch(() => props.systemLogs.length, () => {
   align-items: center;
   gap: 10px;
   font-size: 12px;
-  color: #FF5722;
+  color: #C4922A;
   margin-bottom: 12px;
 }
 
@@ -636,7 +634,7 @@ watch(() => props.systemLogs.length, () => {
   width: 14px;
   height: 14px;
   border: 2px solid #FFCCBC;
-  border-top-color: #FF5722;
+  border-top-color: #C4922A;
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
